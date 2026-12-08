@@ -1,26 +1,41 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Untitled</title>
+        <title>atomos - akko</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <script type="text/javascript" src="calculator.js"></script>
         <!--<script type="module" src="graphData.js"></script>-->
-    </head>
+    <style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+*{box-sizing:border-box}
+:root{--bar-height:44px}
+#atomos-bar{height:var(--bar-height);background:#29292d;color:#f5f5f7;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 12px;font:13px system-ui,sans-serif;overflow:hidden}
+#atomos-bar .tools,#atomos-bar .links{display:flex;gap:8px;align-items:center;min-width:0}
+#atomos-bar .links{justify-content:flex-end}
+#atomos-bar button,#atomos-bar a{color:#eee;background:transparent;border:1px solid #57575e;border-radius:4px;padding:5px 9px;font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+#atomos-bar button:hover,#atomos-bar a:hover{background:#414147}
+#atomos-brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:500;letter-spacing:-.5px;white-space:nowrap}
+#atomos-brand svg{width:23px;height:23px;flex:none}
+#calculator{position:absolute;inset:var(--bar-height) 0 0;width:100%;height:calc(100% - var(--bar-height));overflow:hidden}
+#endgame-workspace[hidden]{display:none!important}
+@media(max-width:760px){#atomos-bar{gap:5px;padding:0 6px}#atomos-brand{font-size:14px}#atomos-bar button,#atomos-bar a{padding:4px;font-size:11px}#atomos-bar .tools,#atomos-bar .links{gap:4px}#diff-version{max-width:70px;overflow:hidden;text-overflow:ellipsis}}
+</style></head>
     <body style="margin: 0;">
         
-        <div style="line-height: 46px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <input id="file" type="file" accept=".json" style="display: none;"/>
+        <header id="atomos-bar">
+            <div class="tools">
+                <input id="file" type="file" accept=".json" hidden>
+                <input id="title" type="hidden" value="Untitled">
                 <button id="load">Load</button>
                 <button id="save">Save</button>
-                <input id="title" type="text" value="Untitled" style="margin: 0 10px;">
-                <button id="previous-version">Previous Version</button>
-                <button id="diff-version">Graph Diff with Prev Version</button>
+                <button id="previous-version" hidden>Previous</button>
+                <button id="diff-version" hidden>Graph Diff</button>
             </div>
-            <a id="open-endgame" href="/endgame/" style="margin-left: auto;">Open endgame.</a><a href="/graphs-list" style="margin-left: 12px;">View All Graphs</a>
-        </div>
-        <div id="calculator" style="position: absolute; top: 46px; bottom: 0; left: 0; right: 0;"></div>
+            <div id="atomos-brand"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="#b28aff" stroke-width="1.7"><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(60 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-60 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5"/><circle cx="14" cy="14" r="2.5" fill="#b28aff" stroke="none"/></svg><span>atomos - akko</span></div>
+            <div class="links"><a id="open-endgame" href="/endgame/">Open endgame.</a><a href="/graphs-list">Graphs</a></div>
+        </header>
+        <div id="calculator"></div>
         <section id="endgame-workspace" hidden style="position:fixed;inset:0;z-index:10000;background:#f7f5ef;">
             <div style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#f7f5ef;border-bottom:1px solid #ccc;font:14px system-ui;">
                 <strong>endgame. · AI workspace</strong>
@@ -84,7 +99,7 @@
                 let file = e.target.files[0];
                 name = file.name.replace(/\.(json|JSON)$/, '');
                 document.querySelector('#title').value = name;
-                document.querySelector('head>title').text = name;
+                document.title = 'atomos - akko';
                 let reader = new FileReader();
                 reader.onload = function(e){
                     loadDesmosState(e.target.result);
@@ -112,6 +127,8 @@
             function updatePrevButton(stuff){
                 const parentHash = stuff.parent_hash;
                 if(parentHash){
+                    document.getElementById('previous-version').hidden=false;
+                    document.getElementById('diff-version').hidden=false;
                     document.getElementById('previous-version').addEventListener('click', function() {
                         window.location.href = `/?hash=${parentHash}`;
                     });
