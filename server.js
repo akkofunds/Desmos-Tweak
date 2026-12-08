@@ -43,6 +43,17 @@ app.use(express.static(path.join(__dirname, 'public')));
 //   res.render('GraphsList', { graphs: graphData }); // Render JSX with data
 // });
 
+// Endgame is a separate, explicitly labeled workspace. Register its API before graph-only middleware.
+app.all('/endgame/api/chat', async (req, res) => {
+  try {
+    const { default: handler } = await import('./endgame-chat.mjs');
+    await handler(req, res);
+  } catch (err) {
+    console.error('Endgame API failed:', err.message);
+    if (!res.headersSent) res.status(500).json({error:'Endgame API unavailable.'});
+  }
+});
+
 // Middleware to load decrypted data
 let graphData;
 app.use((req, res, next) => {
@@ -168,7 +179,7 @@ app.get('/diff', (req, res) => {
   res.redirect(`/diff.html?hash1=${hash1}&hash2=${hash2}`);
 });
 // Start the server
-app.listen(PORT, () => {
+if (require.main === module && !process.env.VERCEL) app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
 
