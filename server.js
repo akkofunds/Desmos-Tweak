@@ -33,6 +33,9 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jsx');
 app.engine('jsx', require('express-react-views').createEngine());
 
+// Retire the standalone AI document; the root workspace owns navigation.
+app.get(['/endgame', '/endgame/', '/endgame/index.html'], (req, res) => res.redirect(302, '/'));
+
 // Serve static files (HTML, JS, CSS, JSON, etc.)
 app.use(express.static(path.join(__dirname, 'public')));
 
