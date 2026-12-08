@@ -57,6 +57,15 @@ app.all('/endgame/api/chat', async (req, res) => {
   }
 });
 
+// Unknown browser page routes return to the calculator; preserve valid graph pages and APIs.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const p = req.path;
+  if (p === '/' || p === '/graphs-list' || p === '/graphs-list/' || p === '/diff' || p === '/diff/' || p.startsWith('/api/') || p === '/api' || p.startsWith('/endgame/api/')) return next();
+  if (req.accepts('html')) return res.redirect(302, '/');
+  return res.status(404).send('Not found');
+});
+
 // Middleware to load decrypted data
 let graphData;
 app.use((req, res, next) => {
