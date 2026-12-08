@@ -18,11 +18,48 @@
                 <button id="previous-version">Previous Version</button>
                 <button id="diff-version">Graph Diff with Prev Version</button>
             </div>
-            <a href="/endgame/" style="margin-left: auto;">Open endgame.</a><a href="/graphs-list" style="margin-left: 12px;">View All Graphs</a>
+            <a id="open-endgame" href="/endgame/" style="margin-left: auto;">Open endgame.</a><a href="/graphs-list" style="margin-left: 12px;">View All Graphs</a>
         </div>
         <div id="calculator" style="position: absolute; top: 46px; bottom: 0; left: 0; right: 0;"></div>
+        <section id="endgame-workspace" hidden style="position:fixed;inset:0;z-index:10000;background:#f7f5ef;">
+            <div style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#f7f5ef;border-bottom:1px solid #ccc;font:14px system-ui;">
+                <strong>endgame. · AI workspace</strong>
+                <button id="return-calculator" type="button">Return to calculator</button>
+            </div>
+            <iframe id="endgame-frame" title="Endgame AI workspace" style="width:100%;height:calc(100% - 41px);border:0;display:block;"></iframe>
+        </section>
         <script>            
             window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'));
+            const workspace = document.getElementById('endgame-workspace');
+            const frame = document.getElementById('endgame-frame');
+            const openLink = document.getElementById('open-endgame');
+            const returnButton = document.getElementById('return-calculator');
+            const calculatorTitle = document.title;
+            function openEndgame() {
+                if (!frame.hasAttribute('src')) frame.src = '/endgame/';
+                workspace.hidden = false;
+                document.title = 'endgame. — AI workspace';
+                returnButton.focus();
+            }
+            function returnToCalculator() {
+                workspace.hidden = true;
+                document.title = calculatorTitle;
+                openLink.focus();
+                window.Calc.resize?.();
+            }
+            openLink.addEventListener('click', event => {event.preventDefault();openEndgame();});
+            returnButton.addEventListener('click', returnToCalculator);
+            // A normal workspace navigation shortcut; leave text inputs and code entry alone.
+            function workspaceKey(event) {
+                if (workspace.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'Backquote') return;
+                if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+                event.preventDefault();
+                returnToCalculator();
+            }
+            document.addEventListener('keydown', workspaceKey, true);
+            frame.addEventListener('load', () => {
+                try {frame.contentDocument.addEventListener('keydown', workspaceKey, true);} catch {}
+            });
             // Explicit navigation shortcut for the separate Endgame workspace.
             document.querySelector('#calculator').addEventListener('keydown', (event) => {
                 if (event.key !== 'Enter' || event.isComposing) return;
@@ -35,7 +72,7 @@
                 if (normalized.toLowerCase() !== 'endgame.open') return;
                 event.preventDefault();
                 event.stopPropagation();
-                window.location.assign('/endgame/');
+                openEndgame();
             }, true);
 
             function loadDesmosState(jsonString){
