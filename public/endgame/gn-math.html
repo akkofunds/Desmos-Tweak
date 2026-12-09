@@ -398,10 +398,11 @@ main {
 }
 
 #zoneFrame {
-    flex-grow: 1;
+    flex: 1;
     border: none;
-    width: 90%;
-    height: 90%;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
 }
 
 #popupOverlay {
@@ -1111,13 +1112,8 @@ function openZone(file) {
             if (file.authorLink) {
                 document.getElementById('zoneAuthor').href = file.authorLink;
             }
-            zoneViewer.style.display = "block";
-            try {
-                const url = new URL(window.location);
-                url.searchParams.set('id', file.id);
-                history.pushState(null, '', url.toString());
-            } catch(error){}
-            zoneViewer.hidden = true;
+            zoneViewer.hidden = false;
+            zoneViewer.style.display = "flex";
         }).catch(error => alert("Failed to load zone: " + error));
     }
 }
