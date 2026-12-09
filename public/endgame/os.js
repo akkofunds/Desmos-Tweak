@@ -892,10 +892,36 @@
     select.onchange = () => { if (save('theme', select.value)) applyTheme(); };
     b.append(el('p', 'eg-kicker', 'DESK'), el('h2', '', 'Wallpaper.'), el('p', '', 'The room, the notes, and Intelligence use this same light.'), select, el('p', 'eg-muted', 'Saved on this browser. Intelligence still uses its own access password.'));
   }
+  function games(b) {
+    const lib = el('div', 'eg-games');
+    lib.append(el('p', 'eg-kicker', 'LIBRARY'), el('h2', '', 'Games.'), el('p', 'eg-muted', 'One catalog for now. More launchers can sit beside it.'));
+    const grid = el('div', 'eg-launchers');
+    const card = btn('', openGn);
+    card.className = 'eg-launcher';
+    card.append(el('b', '', 'gn-math'), el('span', '', 'ZONES'));
+    grid.append(card);
+    lib.append(grid);
+    const stage = el('div', 'eg-gn-stage');
+    stage.hidden = true;
+    const back = btn('Library', () => { stage.hidden = true; lib.hidden = false; });
+    back.className = 'eg-gn-back';
+    const view = el('iframe');
+    view.className = 'eg-gn';
+    view.title = 'gn-math';
+    view.setAttribute('allow', 'fullscreen; autoplay');
+    stage.append(back, view);
+    b.append(lib, stage);
+    function openGn() {
+      lib.hidden = true;
+      stage.hidden = false;
+      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html';
+    }
+  }
 
   const apps = [
     ['Chat', 'M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z', () => open('Chat', chat), 'The only room'],
     ['Notes', 'M6 3h9l3 3v15H6zM9 13h6M9 17h4', () => open('Notes', notes), 'On this browser'],
+    ['Games', 'M8 5v14l11-7z', () => open('Games', games), 'gn-math'],
     ['Intelligence', 'M12 3l1.6 5.2L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.8z', () => open('Intelligence'), 'Private models'],
     ['Settings', 'M4 7h16M4 12h10M4 17h16', () => open('Settings', settings), 'Wallpaper']
   ];
