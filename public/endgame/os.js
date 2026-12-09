@@ -61,22 +61,22 @@
   const tiles = el('div', 'eg-tiles');
   desktop.append(tiles);
 
+  const assetRoot = (document.currentScript?.src || '').includes('endgame-preview') ? '/endgame-preview/' : '/endgame/';
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
 
-  const aiBar = el('div');
-  aiBar.id = 'eg-ai-controls';
-  aiBar.hidden = true;
-  aiBar.append(el('strong', '', 'Intelligence'), btn('Back to desktop', () => dismiss(frame, () => { showDesktop(); appear(desktop); })));
-  ws.append(aiBar);
+  const stage = el('section', 'eg-stage');
+  stage.hidden = true;
+  const stageBody = el('div', 'eg-content');
+  stage.append(stageBody);
+  desktop.append(stage);
+  stage.append(frame);
 
   let booted = false;
   function showDesktop() {
     ws.classList.add('eg-desktop-ready');
     desktop.hidden = false;
-    frame.hidden = true;
-    aiBar.hidden = true;
     ws.classList.remove('eg-ai-open');
     if (!booted) {
       booted = true;
@@ -85,103 +85,79 @@
       lock.append(el('strong', '', 'endgame.'), el('span', '', 'OPENING THE DESK'));
       boot.append(lock);
       desktop.append(boot);
-      setTimeout(() => boot.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 980);
+      setTimeout(() => boot.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200);
     }
-  }
-  function showAI() {
-    if (!frame.hasAttribute('srcdoc') && typeof endgameDocument === 'string') frame.srcdoc = endgameDocument;
-    frame.hidden = false;
-    aiBar.hidden = false;
-    ws.classList.add('eg-ai-open');
-    appear(frame);
-    appear(aiBar);
   }
   ws.addEventListener('endgame-open', showDesktop);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const motion = (node, frames, duration = 250) => {
-    node.getAnimations().forEach((a) => a.cancel());
-    return node.animate(frames, { duration: reduced.matches ? 0 : duration, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  };
-  const appear = (node) => motion(node, [{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], 280);
-  function dismiss(node, done) {
-    node.inert = true;
-    motion(node, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.98)' }], 160).finished.then(() => {
-      done();
-      node.inert = false;
-    }).catch(() => { node.inert = false; });
-  }
-
-  let z = 10;
-  const windows = new Map();
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduced.matches ? 0 : ms));
+  let active = null;
+  let busy = false;
+  const built = new Set();
   function syncDock() {
-    for (const b of dock.querySelectorAll('button')) {
-      const w = windows.get(b.dataset.app);
-      b.classList.toggle('on', !!(w && !w.hidden));
-    }
+    for (const b of dock.querySelectorAll('button')) b.classList.toggle('on', b.dataset.app === active);
   }
-  function focus(w) { w.style.zIndex = String(++z); }
-  function fit(w, x, y) {
-    const maxX = Math.max(0, desktop.clientWidth - w.offsetWidth);
-    const maxY = Math.max(46, desktop.clientHeight - w.offsetHeight - 72);
-    w.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
-    w.style.top = Math.max(46, Math.min(y, maxY)) + 'px';
-  }
-  function open(name, build, width = 520, height = 380) {
-    if (windows.has(name)) {
-      const w = windows.get(name);
-      w.hidden = false;
-      w.inert = false;
-      focus(w);
-      appear(w);
-      syncDock();
+  function reveal(name, build) {
+    const ai = name === 'Intelligence';
+    stage.classList.toggle('eg-ai', ai);
+    frame.removeAttribute('hidden');
+    frame.style.display = ai ? 'block' : 'none';
+    if (ai) {
+      const src = assetRoot + 'intelligence.html';
+      if (frame.getAttribute('src') !== src) frame.src = src;
       return;
     }
-    const w = el('section', 'eg-window eg-win-' + name.toLowerCase().replace(/\s+/g, '-'));
-    w.setAttribute('aria-label', name);
-    w.style.width = Math.min(width, desktop.clientWidth - 16) + 'px';
-    w.style.height = Math.min(height, desktop.clientHeight - 120) + 'px';
-    const title = el('div', 'eg-title');
-    const body = el('div', 'eg-content');
-    let restore = null;
-    let cleanup;
-    title.append(
-      el('strong', '', name),
-      btn('–', () => dismiss(w, () => { w.hidden = true; syncDock(); })),
-      btn('□', () => {
-        const before = w.getBoundingClientRect();
-        if (restore) { Object.assign(w.style, restore); restore = null; }
-        else {
-          restore = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
-          Object.assign(w.style, { left: '8px', top: '52px', width: (desktop.clientWidth - 16) + 'px', height: (desktop.clientHeight - 128) + 'px' });
-        }
-        const after = w.getBoundingClientRect();
-        motion(w, [{ transformOrigin: 'top left', transform: `translate(${before.left - after.left}px,${before.top - after.top}px) scale(${before.width / after.width},${before.height / after.height})` }, { transformOrigin: 'top left', transform: 'none' }], 260);
-      }),
-      btn('×', () => dismiss(w, () => { cleanup?.(); w.remove(); windows.delete(name); syncDock(); }))
-    );
-    w.append(title, body);
-    desktop.append(w);
-    windows.set(name, w);
-    fit(w, desktop.clientWidth / 2 - w.offsetWidth / 2 + windows.size * 14, 64 + windows.size * 16);
-    focus(w);
-    w.addEventListener('pointerdown', () => focus(w));
-    title.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || e.button !== 0) return;
-      const x = e.clientX - w.offsetLeft;
-      const y = e.clientY - w.offsetTop;
-      title.setPointerCapture(e.pointerId);
-      const move = (ev) => fit(w, ev.clientX - x, ev.clientY - y);
-      title.addEventListener('pointermove', move);
-      title.addEventListener('lostpointercapture', () => title.removeEventListener('pointermove', move), { once: true });
-    });
-    appear(w);
-    syncDock();
-    try { cleanup = build(body); } catch (e) { body.append(el('p', '', 'Application unavailable: ' + e.message)); }
+    if (!built.has(name)) {
+      const node = el('div', 'eg-mount eg-win-' + name.toLowerCase());
+      node.dataset.app = name;
+      stageBody.append(node);
+      built.add(name);
+      try { build(node); } catch (e) { node.append(el('p', '', 'Application unavailable: ' + e.message)); }
+    }
+    for (const child of stageBody.children) {
+      const on = child.dataset.app === name;
+      child.hidden = !on;
+      if (on) {
+        child.classList.remove('eg-enter');
+        void child.offsetWidth;
+        child.classList.add('eg-enter');
+      }
+    }
   }
-  window.addEventListener('resize', () => {
-    for (const w of windows.values()) if (!w.hidden) fit(w, w.offsetLeft, w.offsetTop);
-  });
+  async function shut() {
+    stage.classList.remove('eg-in');
+    desktop.classList.remove('eg-app-open');
+    await wait(620);
+    stage.hidden = true;
+  }
+  async function open(name, build) {
+    if (busy) return;
+    if (active === name) {
+      busy = true;
+      active = null;
+      syncDock();
+      await shut();
+      busy = false;
+      return;
+    }
+    busy = true;
+    const was = active;
+    active = name;
+    syncDock();
+    if (!was) {
+      stage.hidden = false;
+      desktop.classList.add('eg-app-open');
+      reveal(name, build);
+      requestAnimationFrame(() => stage.classList.add('eg-in'));
+    } else {
+      stage.classList.add('eg-swap');
+      await wait(240);
+      reveal(name, build);
+      stage.classList.remove('eg-swap');
+    }
+    busy = false;
+  }
 
   function egMqtt(url) {
     const enc = new TextEncoder();
@@ -879,9 +855,9 @@
   function notes(b) {
     const t = el('textarea');
     t.value = read('notes', '');
-    t.placeholder = 'Notes stay in this browser.';
+    t.placeholder = 'Write. It stays on this browser.';
     t.oninput = () => save('notes', t.value);
-    b.append(el('p', 'eg-muted', 'Local desk notes'), t);
+    b.append(el('p', 'eg-kicker', 'DESK NOTES'), el('h2', '', 'A quiet page.'), t);
   }
 
   const themes = {
@@ -904,14 +880,14 @@
     }
     select.value = desktop.dataset.theme;
     select.onchange = () => { if (save('theme', select.value)) applyTheme(); };
-    b.append(el('p', 'eg-kicker', 'DESK'), el('p', '', 'Wallpaper'), select, el('p', 'eg-muted', 'The chat room uses this same desk. Wallpaper stays on this browser. Intelligence keeps its own access password.'));
+    b.append(el('p', 'eg-kicker', 'DESK'), el('h2', '', 'Wallpaper.'), el('p', '', 'The room, the notes, and Intelligence use this same light.'), select, el('p', 'eg-muted', 'Saved on this browser. Intelligence still uses its own access password.'));
   }
 
   const apps = [
-    ['Chat', 'M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z', () => open('Chat', chat, 1040, 680), 'The only room'],
-    ['Notes', 'M6 3h9l3 3v15H6zM9 13h6M9 17h4', () => open('Notes', notes, 460, 420), 'On this browser'],
-    ['Intelligence', 'M12 3l1.6 5.2L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.8z', showAI, 'Private models'],
-    ['Settings', 'M4 7h16M4 12h10M4 17h16', () => open('Settings', settings, 380, 320), 'Wallpaper']
+    ['Chat', 'M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z', () => open('Chat', chat), 'The only room'],
+    ['Notes', 'M6 3h9l3 3v15H6zM9 13h6M9 17h4', () => open('Notes', notes), 'On this browser'],
+    ['Intelligence', 'M12 3l1.6 5.2L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.8z', () => open('Intelligence'), 'Private models'],
+    ['Settings', 'M4 7h16M4 12h10M4 17h16', () => open('Settings', settings), 'Wallpaper']
   ];
   for (const [name, path, action, blurb] of apps) {
     const tile = btn('', action);
