@@ -57,7 +57,7 @@ app.all('/endgame/api/chat', async (req, res) => {
   }
 });
 
-app.post('/endgame/api/social', require('./endgame-social.cjs'));
+app.all('/endgame/api/mqtt-admin', require('./endgame-mqtt-admin.cjs'));
 
 // Unknown browser page routes return to the calculator; preserve valid graph pages and APIs.
 app.use((req, res, next) => {
