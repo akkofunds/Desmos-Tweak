@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Atomos</title>
+        <title>Axiom</title>
         <link rel="icon" type="image/png" href="/endgame/favicon.png">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,16 +9,19 @@
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-#atomos-bar{box-sizing:border-box;height:46px;background:#187A3D;color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:-1.2px}
+#axiom-bar{position:relative;box-sizing:border-box;height:46px;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;font:500 22px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:.18em;text-transform:uppercase}
+#axiom-bar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none}
+#axiom-bar span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.35)}
+#axiom-bar:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(4,18,16,.28));pointer-events:none}
 #calculator{position:absolute;inset:46px 0 0;overflow:hidden}
 #workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
 #workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
 #open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
 #endgame-workspace[hidden]{display:none!important}
-</style><link rel="stylesheet" href="/endgame/os.css?v=28"></head>
+</style><link rel="stylesheet" href="/endgame/os.css?v=29"></head>
     <body style="margin: 0;">
         
-        <header id="atomos-bar">Atomos</header>
+        <header id="axiom-bar"><video src="/axiom-bar.mp4" autoplay muted loop playsinline></video><span>Axiom</span></header>
         <div hidden>
             <input id="file" type="file" accept=".json">
             <input id="title" type="hidden" value="Untitled">
@@ -95,7 +98,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
                 let file = e.target.files[0];
                 name = file.name.replace(/\.(json|JSON)$/, '');
                 document.querySelector('#title').value = name;
-                document.title = 'Atomos';
+                document.title = 'Axiom';
                 let reader = new FileReader();
                 reader.onload = function(e){
                     loadDesmosState(e.target.result);
@@ -187,5 +190,5 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             });
             
         </script>
-    <script src="/endgame/os.js?v=28" defer></script></body>
+    <script src="/endgame/os.js?v=29" defer></script></body>
 </html>
