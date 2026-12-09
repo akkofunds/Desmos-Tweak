@@ -89,7 +89,10 @@
 .eg-chan,.eg-dm,.eg-nav .eg-scroll > button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);border-radius:14px;padding:10px 12px;cursor:pointer;transition:background .35s,color .35s}
 .eg-chan.on,.eg-dm.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
 .eg-chan:hover,.eg-dm:hover,.eg-nav .eg-scroll > button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
-.eg-badge{margin-left:auto;min-width:18px;height:18px;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 5px}
+.eg-dm{position:relative}
+.eg-dm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg-dm .eg-dot{position:absolute;left:30px;bottom:9px;margin:0;width:8px;height:8px;box-shadow:0 0 0 2px #121814}
+.eg-badge{margin-left:auto;min-width:18px;height:18px;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 5px;flex:none}
 .eg-nav footer{padding:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .eg-nav footer button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;transition:background .3s,border-color .3s}
 .eg-nav footer button:hover{background:rgba(255,255,255,.06)}
