@@ -65,6 +65,16 @@
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
+  const dockKey = (event) => {
+    if (ws.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
+    if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    event.preventDefault();
+    desktop.classList.toggle('eg-dock-away');
+  };
+  document.addEventListener('keydown', dockKey, true);
+  frame.addEventListener('load', () => {
+    try { frame.contentDocument.addEventListener('keydown', dockKey, true); } catch {}
+  });
 
   const stage = el('section', 'eg-stage');
   stage.hidden = true;
@@ -898,9 +908,9 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
-  const leave = btn('', () => ws.dispatchEvent(new Event('endgame-close')));
-  leave.className = 'eg-key';
-  leave.title = 'K toggles the calculator';
-  leave.append(el('b', '', 'K'), el('span', '', 'Toggle'));
-  dock.append(leave);
+  const hideDock = btn('', () => desktop.classList.add('eg-dock-away'));
+  hideDock.className = 'eg-key';
+  hideDock.title = 'Hide the dock';
+  hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
+  dock.append(hideDock);
 })();

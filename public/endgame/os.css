@@ -23,17 +23,18 @@
 .eg-top{position:absolute;z-index:6;top:22px;left:124px;right:28px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.16em;font-size:11px;color:var(--muted);transition:opacity .7s ease}
 #eg-desktop.eg-app-open .eg-top{opacity:0;pointer-events:none}
 .eg-top strong{color:var(--ink);font-weight:600;letter-spacing:.22em;font-size:11px}
-.eg-hero{position:absolute;inset:0 0 0 96px;display:grid;place-items:center;text-align:center;z-index:1;transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1),filter .8s ease}
+.eg-hero{position:absolute;inset:0 0 0 96px;display:grid;place-items:center;text-align:center;z-index:1;transition:inset .7s cubic-bezier(.16,1,.3,1),opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1),filter .8s ease}
 .eg-kicker,.eg-sub{letter-spacing:.28em;font-size:11px;color:var(--muted);margin:0}
 .eg-hero h1{font:normal clamp(72px,11vw,148px)/.88 var(--serif);letter-spacing:-.07em;margin:14px 0}
 #eg-desktop.eg-app-open .eg-hero{opacity:0;transform:translateY(-28px) scale(1.05);filter:blur(10px);pointer-events:none}
-.eg-tiles{position:absolute;left:calc(50% + 48px);bottom:72px;transform:translateX(-50%);display:flex;gap:14px;z-index:2;transition:opacity .6s ease,transform .9s cubic-bezier(.16,1,.3,1),filter .6s}
+.eg-tiles{position:absolute;left:calc(50% + 48px);bottom:72px;transform:translateX(-50%);display:flex;gap:14px;z-index:2;transition:left .7s cubic-bezier(.16,1,.3,1),opacity .6s ease,transform .9s cubic-bezier(.16,1,.3,1),filter .6s}
 .eg-tiles button{width:190px;text-align:left;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--ink);backdrop-filter:blur(16px);cursor:pointer;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .4s,background .4s}
 .eg-tiles button b{display:block;font:normal 22px/1 var(--serif);margin-bottom:6px}
 .eg-tiles button span{color:var(--muted);font-size:12px;letter-spacing:.04em}
 .eg-tiles button:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 #eg-desktop.eg-app-open .eg-tiles{opacity:0;transform:translateX(-50%) translateY(16px);filter:blur(6px);pointer-events:none}
-.eg-dock{position:absolute;z-index:8;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px 10px 14px;border-right:1px solid var(--line);background:rgba(6,10,8,.38);backdrop-filter:blur(22px)}
+.eg-dock{position:absolute;z-index:8;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px 10px 14px;border-right:1px solid var(--line);background:rgba(6,10,8,.38);backdrop-filter:blur(22px);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#eg-desktop.eg-dock-away .eg-dock{transform:translateX(-105%);pointer-events:none}
 .eg-dock button{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);border-radius:16px;padding:10px 4px 8px;cursor:pointer;transition:background .4s ease,color .4s ease,transform .5s cubic-bezier(.16,1,.3,1)}
 .eg-dock button svg{width:22px;height:22px;display:block;margin:0 auto 5px}
 .eg-dock button span{font-size:10px;letter-spacing:.06em}
@@ -41,7 +42,7 @@
 .eg-dock button.on{background:var(--accent);color:var(--accent-ink)}
 .eg-dock .eg-key{margin-top:12px;color:var(--muted)}
 .eg-dock .eg-key b{display:block;font:600 12px/1 var(--sans);letter-spacing:.18em;margin-bottom:4px}
-.eg-stage{position:absolute;z-index:4;left:96px;top:0;right:0;bottom:0;border:0;border-radius:0;overflow:hidden;background:var(--paper);transform-origin:60% 50%;opacity:0;transform:translateX(18px) scale(.985);filter:blur(8px);transition:opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1),filter .7s ease}
+.eg-stage{position:absolute;z-index:4;left:96px;top:0;right:0;bottom:0;border:0;border-radius:0;overflow:hidden;background:var(--paper);transform-origin:60% 50%;opacity:0;transform:translateX(18px) scale(.985);filter:blur(8px);transition:left .7s cubic-bezier(.16,1,.3,1),opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1),filter .7s ease}
 .eg-stage.eg-in{opacity:1;transform:none;filter:none}
 .eg-stage.eg-swap{opacity:.35;transform:translateY(10px) scale(.985);filter:blur(8px);transition-duration:.28s}
 .eg-stage .eg-content{position:absolute;inset:0;overflow:hidden}
@@ -130,6 +131,10 @@
   .eg-log{padding:12px}
   .eg-win-notes,.eg-win-settings{padding:28px 20px}
 }
+#eg-desktop.eg-dock-away .eg-stage{left:0}
+#eg-desktop.eg-dock-away .eg-hero{inset:0}
+#eg-desktop.eg-dock-away .eg-top{left:28px}
+#eg-desktop.eg-dock-away .eg-tiles{left:50%}
 @media(prefers-reduced-motion:reduce){
   #eg-desktop:before,.eg-boot,.eg-mount.eg-enter,.eg-msg:last-child,.eg-gate,.eg-stage,.eg-hero,.eg-tiles,.eg-dock button{animation:none!important;transition:none!important}
 }

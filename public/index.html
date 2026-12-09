@@ -15,7 +15,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 #workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
 #open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
 #endgame-workspace[hidden]{display:none!important}
-</style><link rel="stylesheet" href="/endgame/os.css?v=23"></head>
+</style><link rel="stylesheet" href="/endgame/os.css?v=24"></head>
     <body style="margin: 0;">
         
         <header id="atomos-bar">Atomos</header>
@@ -59,13 +59,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             openLink.addEventListener('click', event => {event.preventDefault();openEndgame();});
             returnButton.addEventListener('click', returnToCalculator);
             // A normal workspace navigation shortcut; leave text inputs and code entry alone.
-            workspace.addEventListener('endgame-close', returnToCalculator);
             function workspaceKey(event) {
-                if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
+                if (workspace.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'Backquote') return;
                 if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
                 event.preventDefault();
-                if (workspace.hidden) openEndgame();
-                else returnToCalculator();
+                returnToCalculator();
             }
             document.addEventListener('keydown', workspaceKey, true);
             frame.addEventListener('load', () => {
@@ -189,5 +187,5 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             });
             
         </script>
-    <script src="/endgame/os.js?v=23" defer></script></body>
+    <script src="/endgame/os.js?v=24" defer></script></body>
 </html>
