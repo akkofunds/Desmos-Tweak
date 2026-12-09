@@ -1,0 +1,529 @@
+/* Endgame OS — refined personal environment
+   Aesthetic pass: deeper glass, tighter chrome, better hierarchy, smoother motion */
+
+:root {
+  --eg-ink: #e8ece6;
+  --eg-ink-dim: #a8b5ad;
+  --eg-paper: #f4f2eb;
+  --eg-paper-soft: #ebe8e0;
+  --eg-surface: rgba(24, 36, 30, 0.82);
+  --eg-surface-strong: rgba(18, 28, 23, 0.92);
+  --eg-line: rgba(255, 255, 255, 0.12);
+  --eg-line-strong: rgba(255, 255, 255, 0.22);
+  --eg-accent: #7dcea0;
+  --eg-accent-soft: rgba(125, 206, 160, 0.18);
+  --eg-danger: #e07a6a;
+  --eg-radius: 14px;
+  --eg-radius-sm: 9px;
+  --eg-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --eg-font: "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --eg-mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+#eg-desktop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 72% 28%, rgba(86, 120, 100, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 18% 70%, rgba(40, 60, 50, 0.4) 0%, transparent 50%),
+    linear-gradient(145deg, #121a17 0%, #1c2923 45%, #15201c 100%);
+  color: var(--eg-ink);
+  font: 14px/1.45 var(--eg-font);
+  isolation: isolate;
+}
+
+#eg-desktop[hidden],
+#endgame-frame[hidden],
+.eg-window[hidden],
+#eg-ai-controls[hidden] {
+  display: none !important;
+}
+
+/* —— Top status —— */
+.eg-top {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  z-index: 1;
+  color: var(--eg-ink-dim);
+  font: 12px/1 var(--eg-mono);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.eg-top strong {
+  display: none;
+}
+
+/* —— Hero —— */
+.eg-hero {
+  position: absolute;
+  top: 32%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+.eg-hero h1 {
+  font: 300 clamp(52px, 9vw, 108px) Georgia, "Times New Roman", serif;
+  letter-spacing: -0.07em;
+  margin: 0;
+  color: #f2f5f1;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+.eg-hero p {
+  margin: 14px 0 0;
+  letter-spacing: 0.28em;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--eg-ink-dim);
+  text-transform: uppercase;
+}
+
+/* —— Dock —— */
+.eg-dock {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--eg-surface);
+  border: 1px solid var(--eg-line);
+  border-radius: 22px;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 999;
+  max-width: 96%;
+  overflow: visible;
+}
+.eg-dock button {
+  min-width: 76px;
+  background: transparent;
+  color: var(--eg-ink);
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 10px 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, box-shadow 0.2s;
+}
+.eg-dock button:hover,
+.eg-dock button:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-6px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+}
+.eg-dock button:active {
+  transform: translateY(-2px) scale(0.96);
+}
+.eg-dock b {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 4px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* —— Windows —— */
+.eg-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--eg-paper);
+  color: #1e2a24;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--eg-radius);
+  box-shadow: var(--eg-shadow);
+  overflow: hidden;
+  resize: both;
+  min-width: min(280px, 95%);
+  min-height: 200px;
+  max-width: 100%;
+  max-height: calc(100% - 100px);
+}
+.eg-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #eceae3 0%, #e2e0d8 100%);
+  padding: 10px 12px;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.eg-title strong {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #2a342e;
+}
+.eg-title button,
+.eg-content button,
+#eg-ai-controls button {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  color: #24302a;
+  border-radius: 7px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.15s, transform 0.15s, border-color 0.15s;
+}
+.eg-title button:hover,
+.eg-content button:hover:not(:disabled) {
+  background: #e8ebe4;
+  border-color: rgba(0, 0, 0, 0.16);
+}
+.eg-title button:active,
+.eg-content button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.eg-content {
+  padding: 16px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  background: var(--eg-paper);
+}
+.eg-content input,
+.eg-content textarea,
+.eg-content select {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+  border: 1px solid #c5cbbf;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: #fff;
+  color: #24302a;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.eg-content input:focus,
+.eg-content textarea:focus,
+.eg-content select:focus {
+  outline: none;
+  border-color: #7a9b86;
+  box-shadow: 0 0 0 3px rgba(125, 206, 160, 0.2);
+}
+.eg-content textarea {
+  width: 100%;
+  height: calc(100% - 48px);
+  min-height: 90px;
+  resize: vertical;
+}
+.eg-muted {
+  font-size: 12px;
+  color: #6b7a70;
+  line-height: 1.5;
+}
+
+/* —— Outer controls & AI bar —— */
+#eg-outer-controls {
+  position: absolute;
+  bottom: 22px;
+  right: 20px;
+  z-index: 1001;
+}
+#return-calculator {
+  border: 1px solid var(--eg-line-strong);
+  background: var(--eg-surface);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font: 12px/1 var(--eg-font);
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition: background 0.2s, transform 0.15s;
+}
+#return-calculator:hover {
+  background: rgba(30, 44, 36, 0.95);
+  transform: translateY(-1px);
+}
+#endgame-workspace:not(.eg-desktop-ready) #eg-outer-controls {
+  top: 14px;
+  bottom: auto;
+}
+#eg-ai-controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, #e8e6de, #dddcd4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 2;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+  font-weight: 500;
+  color: #2a342e;
+}
+#endgame-workspace.eg-ai-open #endgame-frame {
+  position: absolute;
+  top: 40px;
+  height: calc(100% - 40px) !important;
+  z-index: 1;
+}
+#endgame-workspace.eg-ai-open #eg-desktop {
+  visibility: hidden;
+}
+
+/* —— Chat (in-OS) —— */
+.eg-chat,
+.eg-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.eg-v2 > p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.eg-social-shell {
+  display: flex;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #d4d9d0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf9f5;
+}
+.eg-social-nav {
+  width: 148px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  background: #f0eee7;
+  border-right: 1px solid #d4d9d0;
+  padding: 10px 8px;
+}
+.eg-social-nav strong {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6b7a70;
+  margin: 10px 6px 4px;
+  text-transform: uppercase;
+}
+.eg-social-nav strong:first-child {
+  margin-top: 2px;
+}
+.eg-social-nav button {
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  color: #2a342e;
+}
+.eg-social-nav button:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+.eg-social-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.eg-social-main > strong {
+  display: block;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid #e0e4db;
+  background: #faf9f5;
+  color: #1e2a24;
+}
+.eg-social-main form[hidden] {
+  display: none !important;
+}
+.eg-chat-log {
+  flex: 1;
+  min-height: 60px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #f4f2eb;
+  overscroll-behavior: contain;
+}
+.eg-bubble {
+  background: #fff;
+  padding: 10px 13px;
+  border-radius: 12px;
+  max-width: 82%;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.eg-bubble small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #6b7a70;
+  margin-bottom: 4px;
+}
+.eg-bubble.eg-mine {
+  align-self: flex-end;
+  background: #d8eadc;
+  border-color: rgba(90, 140, 110, 0.15);
+}
+.eg-bubble .eg-bubble-actions {
+  margin-top: 6px;
+}
+.eg-bubble .eg-bubble-actions button {
+  font-size: 10px !important;
+  padding: 3px 8px !important;
+  opacity: 0.7;
+}
+.eg-bubble .eg-bubble-actions button:hover {
+  opacity: 1;
+}
+.eg-chat-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-top: 1px solid #e0e4db;
+  background: #faf9f5;
+}
+.eg-chat-row input {
+  flex: 1;
+  min-width: 120px;
+  border-radius: 10px !important;
+  border: 1px solid #c5cbbf !important;
+  padding: 10px 12px !important;
+}
+.eg-chat-row button[type="submit"] {
+  background: #1e2a24 !important;
+  color: #f4f2eb !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 10px 16px !important;
+  font-weight: 600 !important;
+}
+.eg-chat-row button[type="submit"]:hover:not(:disabled) {
+  background: #2c3d34 !important;
+}
+.eg-chat-row button[type="submit"]:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Join screen */
+.eg-join {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 340px;
+  margin: 12px auto;
+}
+.eg-join label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #3d4a42;
+  cursor: pointer;
+}
+.eg-join input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+/* Status line */
+.eg-status {
+  font-size: 11.5px;
+  color: #6b7a70;
+  padding: 2px 0;
+  min-height: 18px;
+}
+.eg-status.online {
+  color: #3d7a52;
+}
+.eg-status.offline {
+  color: #a05a4a;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  #eg-outer-controls {
+    bottom: 96px;
+    right: 12px;
+  }
+  .eg-top {
+    right: 12px;
+  }
+  .eg-dock button {
+    min-width: 56px;
+    padding: 8px 6px;
+  }
+  .eg-social-nav {
+    width: 110px;
+  }
+}
+@media (max-width: 500px) {
+  .eg-dock button {
+    min-width: 48px;
+    padding: 7px 4px;
+    font-size: 10px;
+  }
+  .eg-dock b {
+    font-size: 20px;
+  }
+  .eg-window {
+    resize: none;
+  }
+  .eg-social-shell {
+    flex-direction: column;
+  }
+  .eg-social-nav {
+    width: 100%;
+    max-height: 88px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid #d4d9d0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-dock button,
+  .eg-content button,
+  .eg-title button,
+  #return-calculator {
+    transition: none !important;
+  }
+}
