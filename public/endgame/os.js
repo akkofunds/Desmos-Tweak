@@ -356,7 +356,7 @@
         return JSON.parse(dec.decode(await sub.decrypt({ name: 'AES-GCM', iv: un(s.iv) }, cek, un(s.ct))));
       } catch { return null; }
     }
-    const say = (t) => { status.textContent = t; const foot = root.querySelector('.eg-foot span'); if (foot) foot.textContent = t; };
+    const say = (t) => { status.textContent = t; };
     const send = (topic, value, retain = true) => {
       if (!online) throw Error('Chat relay offline');
       client.publish(ns + topic, JSON.stringify(value), { retain, qos: 1 });
@@ -711,7 +711,7 @@
       const foot = el('footer');
       const me = el('div', 'eg-person');
       me.append(face(identity.name, identity.id), el('div'));
-      me.lastChild.append(el('b', '', identity.name), el('small', '', admin ? 'Admin' : identity.id.slice(0, 6)));
+      me.lastChild.append(el('b', '', identity.name), el('small', '', admin ? 'Admin' : 'You'));
       foot.append(me);
       const adminBtn = btn(admin ? 'Admin unlocked' : 'Admin access', async () => {
         if (admin) return;
