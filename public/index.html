@@ -13,8 +13,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 #calculator{position:absolute;inset:46px 0 0;overflow:hidden}
 #workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
 #workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
+#open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
 #endgame-workspace[hidden]{display:none!important}
-</style><link rel="stylesheet" href="/endgame/os.css?v=21"></head>
+</style><link rel="stylesheet" href="/endgame/os.css?v=22"></head>
     <body style="margin: 0;">
         
         <header id="atomos-bar">Atomos</header>
@@ -46,20 +47,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
                 workspace.dispatchEvent(new Event('endgame-open'));
                 workspace.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:420,easing:'cubic-bezier(.2,.8,.2,1)'});
                 document.title = 'endgame.';
-                returnButton.focus();
+                workspace.tabIndex = -1;
+                workspace.focus();
             }
             function returnToCalculator() {
                 workspace.hidden = true;
                 document.title = calculatorTitle;
-                openLink.focus();
                 window.Calc.resize?.();
+                document.querySelector('#calculator')?.focus?.();
             }
             openLink.addEventListener('click', event => {event.preventDefault();openEndgame();});
             returnButton.addEventListener('click', returnToCalculator);
             // A normal workspace navigation shortcut; leave text inputs and code entry alone.
             function workspaceKey(event) {
                 if (workspace.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'Backquote') return;
-                if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+                if (event.target?.closest?.('#endgame-workspace input, #endgame-workspace textarea, #endgame-workspace select, #endgame-workspace [contenteditable="true"]')) return;
                 event.preventDefault();
                 returnToCalculator();
             }
@@ -75,8 +77,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
                 const item = window.Calc.getExpressions().find(x => x.id === id);
                 if (!item) return;
                 const raw = String(item.latex || item.text || '');
-                const normalized = raw.replace(/\\(?:left|right)/g, '').replace(/\\(?:operatorname|mathrm|text)\{([^{}]*)\}/g, '$1').replace(/[\s{}]/g, '');
-                if (normalized.toLowerCase() !== 'endgame.open') return;
+                const flat = raw.replace(/\\(?:left|right)/g, '').replace(/\\(?:operatorname|mathrm|text)\{([^{}]*)\}/g, '$1').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)').replace(/\\div/g, '/').replace(/[\s{}]/g, '');
+                const low = flat.toLowerCase();
+                const door = low === 'endgame.open' || /^\(?777\)?\/\(?777\)?$/.test(flat);
+                if (!door) return;
                 event.preventDefault();
                 event.stopPropagation();
                 openEndgame();
@@ -183,5 +187,5 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             });
             
         </script>
-    <script src="/endgame/os.js?v=21" defer></script></body>
+    <script src="/endgame/os.js?v=22" defer></script></body>
 </html>
