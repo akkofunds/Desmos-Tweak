@@ -42,7 +42,7 @@
 .eg-dock button.on{background:var(--accent);color:var(--accent-ink)}
 .eg-dock .eg-key{margin-top:12px;color:var(--muted)}
 .eg-dock .eg-key b{display:block;font:600 12px/1 var(--sans);letter-spacing:.18em;margin-bottom:4px}
-.eg-stage{position:absolute;z-index:4;inset:0;border:0;border-radius:0;overflow:hidden;background:var(--paper);transform-origin:center;opacity:0;transform:scale(1.02);filter:blur(8px);transition:opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1),filter .7s ease}
+.eg-stage{position:absolute;z-index:4;left:96px;top:0;right:0;bottom:0;border:0;border-radius:0;overflow:hidden;background:var(--paper);transform-origin:center;opacity:0;transform:scale(1.02);filter:blur(8px);transition:left .7s cubic-bezier(.16,1,.3,1),opacity .7s ease,transform .85s cubic-bezier(.16,1,.3,1),filter .7s ease}
 .eg-stage.eg-in{opacity:1;transform:none;filter:none}
 .eg-stage.eg-swap{opacity:.35;transform:translateY(10px) scale(.985);filter:blur(8px);transition-duration:.28s}
 .eg-stage .eg-content{position:absolute;inset:0;overflow:hidden}
@@ -129,6 +129,10 @@
 .eg-person .eg-avatar{width:32px;height:32px;border-radius:11px;font-size:10px}
 .eg-person b{display:block;font-size:13px}
 .eg-person small{color:var(--muted)}
+.eg-live{cursor:pointer}
+.eg-live:hover{background:rgba(255,255,255,.05)}
+.eg-dot{width:7px;height:7px;border-radius:50%;margin-left:auto;background:#8d978f;flex:none}
+.eg-dot.on{background:#8fd18a;box-shadow:0 0 0 4px rgba(143,209,138,.16)}
 .eg-person .eg-mods{display:flex;gap:4px;margin-left:auto}
 .eg-person .eg-mods button{border:0;background:rgba(255,255,255,.07);color:var(--ink);border-radius:8px;padding:4px 6px;cursor:pointer;font-size:10px}
 .eg-warn{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:6;backdrop-filter:blur(10px);animation:eg-enter .4s ease}
@@ -143,6 +147,7 @@
 #eg-outer-controls,#return-calculator{display:none!important}
 @media(max-width:800px){
   .eg-dock{width:74px;padding:12px 6px}
+  .eg-stage{left:74px}
   .eg-people{display:none}
   .eg-people.show{display:flex;position:absolute;right:0;top:0;bottom:0;z-index:5;width:min(240px,80vw)}
   .eg-nav{width:168px}
@@ -150,6 +155,7 @@
   .eg-log{padding:12px}
   .eg-win-notes,.eg-win-settings,.eg-games{padding:28px 20px}
 }
+#eg-desktop.eg-dock-away .eg-stage{left:0}
 @media(prefers-reduced-motion:reduce){
   #eg-desktop:before,.eg-boot,.eg-mount.eg-enter,.eg-msg:last-child,.eg-gate,.eg-stage,.eg-hero,.eg-tiles,.eg-dock button{animation:none!important;transition:none!important}
 }

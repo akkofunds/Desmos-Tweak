@@ -303,6 +303,8 @@
     let unreadServer = 0;
     const unreadDm = new Map();
     let warnBox = null;
+    let beat = 0;
+    let sweep = 0;
     const ns = 'endgame-os-chat-v2-akkofunds/';
     const enc = new TextEncoder();
     const dec = new TextDecoder();
@@ -387,8 +389,29 @@
       n.setAttribute('aria-hidden', 'true');
       return n;
     }
+    const LIVE = 45000;
+    function isLive(p) { return !!p && Date.now() - (p.at || 0) < LIVE; }
     function others() {
       return [...people.values()].filter((p) => p.id !== identity.id);
+    }
+    function nameOf(id) {
+      return people.get(id)?.name || [...messages.values()].find((m) => m.kind === 'dm' && m.from === id)?.name || 'Saved chat';
+    }
+    function dmPeople() {
+      const map = new Map();
+      for (const p of others()) if (!isLive(p)) map.set(p.id, p);
+      for (const m of messages.values()) {
+        if (m.kind !== 'dm') continue;
+        const id = m.from === identity.id ? m.to : m.from;
+        if (!id || id === identity.id || map.has(id)) continue;
+        const known = people.get(id);
+        map.set(id, known || { id, name: nameOf(id), box: known?.box, at: known?.at || 0 });
+      }
+      if (view === 'dm' && target && target !== identity.id && !map.has(target)) {
+        const known = people.get(target);
+        map.set(target, known || { id: target, name: nameOf(target), at: known?.at || 0 });
+      }
+      return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
     }
     function resolveUser(args) {
       const words = args.trim().split(/\s+/).filter(Boolean);
@@ -447,16 +470,18 @@
       general.append(el('span', 'eg-hash', '#'), el('span', '', 'general'));
       if (unreadServer && view !== 'server') general.append(el('i', 'eg-badge', String(Math.min(unreadServer, 99))));
       navScroll.append(general);
-      navScroll.append(el('div', 'eg-label', 'DIRECT MESSAGES'));
-      for (const p of others()) {
+      navScroll.append(el('div', 'eg-label', 'MESSAGES'));
+      const saved = dmPeople();
+      for (const p of saved) {
         const row = btn('', () => { view = 'dm'; target = p.id; unreadDm.set(p.id, 0); render(); });
         row.className = 'eg-dm' + (view === 'dm' && target === p.id ? ' on' : '');
-        row.append(face(p.name, p.id), el('span', '', p.name));
+        const dot = el('i', 'eg-dot' + (isLive(p) ? ' on' : ''));
+        row.append(face(p.name, p.id), el('span', '', p.name), dot);
         const n = unreadDm.get(p.id) || 0;
         if (n && !(view === 'dm' && target === p.id)) row.append(el('i', 'eg-badge', String(Math.min(n, 99))));
         navScroll.append(row);
       }
-      if (!others().length) navScroll.append(el('p', 'eg-muted', 'No one else yet.'));
+      if (!saved.length) navScroll.append(el('p', 'eg-muted', 'Away people and saved chats show up here.'));
       if (admin) {
         navScroll.append(el('div', 'eg-label', 'ADMIN'));
         const archiveBtn = btn('Moderation archive', () => { view = 'audit'; render(); });
@@ -477,10 +502,10 @@
         leaveBtn.className = 'eg-chan';
         navScroll.append(archiveBtn, lockBtn, leaveBtn);
       }
-      titleEl.textContent = view === 'server' ? '# general' : view === 'dm' ? (people.get(target)?.name || 'Direct message') : view === 'audit' ? 'Moderation archive' : 'Announcement';
+      titleEl.textContent = view === 'server' ? '# general' : view === 'dm' ? nameOf(target) : view === 'audit' ? 'Moderation archive' : 'Announcement';
       subEl.textContent = view === 'server'
         ? (room.locked ? 'Locked' : room.slowmode ? 'Slowmode ' + room.slowmode + 's' : 'The only room')
-        : view === 'dm' ? 'Encrypted' : view === 'audit' ? 'Admin only' : 'Pinned for everyone';
+        : view === 'dm' ? (isLive(people.get(target)) ? 'Here now' : 'Away') : view === 'audit' ? 'Admin only' : 'Pinned for everyone';
       pinEl.replaceChildren();
       if (announcement?.text && view !== 'audit') pinEl.append(el('div', 'eg-pin', announcement.text));
       log.replaceChildren();
@@ -515,27 +540,35 @@
         prev = m;
       }
       if (bottom) log.scrollTop = log.scrollHeight;
-      peopleBox.replaceChildren(el('div', 'eg-label', 'IN ROOM — ' + people.size));
-      for (const p of people.values()) {
-        const row = el('div', 'eg-person');
+      const here = others().filter(isLive);
+      peopleBox.replaceChildren(el('div', 'eg-label', 'HERE — ' + (here.length + 1)));
+      const me = el('div', 'eg-person');
+      me.append(face(identity.name, identity.id), el('div', '', ''));
+      me.lastChild.append(el('b', '', identity.name + ' · you'), el('small', '', 'Here'));
+      me.append(el('i', 'eg-dot on'));
+      peopleBox.append(me);
+      for (const p of here) {
+        const row = el('div', 'eg-person eg-live');
+        row.tabIndex = 0;
+        row.title = 'Message ' + p.name;
+        row.onclick = (e) => { if (e.target.closest('button')) return; view = 'dm'; target = p.id; unreadDm.set(p.id, 0); render(); };
+        row.onkeydown = (e) => { if (e.key === 'Enter') row.onclick(); };
         row.append(face(p.name, p.id), el('div', '', ''));
-        const meta = row.lastChild;
-        meta.append(el('b', '', p.name + (p.id === identity.id ? ' · you' : '')));
-        meta.append(el('small', '', p.id.slice(0, 6)));
+        row.lastChild.append(el('b', '', p.name), el('small', '', 'Active'));
         if (admin && p.id !== identity.id) {
           const mods = el('div', 'eg-mods');
           mods.append(btn('Warn', () => moderate('warn', p, 'Read the room.')));
           mods.append(btn('Kick', () => moderate('kick', p, '')));
           mods.append(btn('Ban', () => moderate('ban', p, 'Broke the room rules.')));
           row.append(mods);
-        }
+        } else row.append(el('i', 'eg-dot on'));
         peopleBox.append(row);
       }
       const lockedOut = view === 'server' && room.locked && !admin;
       const wait = view === 'server' && !admin && room.slowmode && Date.now() - lastSent < room.slowmode * 1000;
       input.disabled = view === 'audit' || lockedOut;
       submit.disabled = input.disabled;
-      input.placeholder = view === 'audit' ? 'Archive is read only' : lockedOut ? '# general is locked' : view === 'announce' ? 'Announcement…' : view === 'dm' ? 'Message ' + (people.get(target)?.name || 'them') : 'Message # general';
+      input.placeholder = view === 'audit' ? 'Archive is read only' : lockedOut ? '# general is locked' : view === 'announce' ? 'Announcement…' : view === 'dm' ? 'Message ' + nameOf(target) : 'Message # general';
       if (wait) input.placeholder = 'Slowmode · wait ' + Math.ceil((room.slowmode * 1000 - (Date.now() - lastSent)) / 1000) + 's';
       form.hidden = view === 'audit';
       paintSlash();
@@ -724,7 +757,7 @@
       compose.append(form, footline);
       thread.append(head, pinEl, log, slash, compose);
       const peopleCol = el('aside', 'eg-people');
-      peopleCol.append(el('header', '', 'People'));
+      peopleCol.append(el('header', '', 'Here'));
       peopleBox = el('div', 'eg-scroll');
       peopleCol.append(peopleBox);
       roomEl.append(servers, nav, thread, peopleCol);
@@ -792,7 +825,7 @@
         const m = await unpack(x);
         if (!m) return;
         if (path.startsWith('people/') && m.kind === 'presence' && path === 'people/' + m.from && typeof m.name === 'string' && m.name.length <= 32 && m.box?.x && m.box?.y) {
-          people.set(m.from, { id: m.from, name: m.name, box: m.box });
+          people.set(m.from, { id: m.from, name: m.name, box: m.box, at: typeof m.at === 'number' ? m.at : 0 });
           render();
         } else if (path.startsWith('history/') && m.kind === 'server' && path === 'history/' + m.id && typeof m.text === 'string' && m.text.length <= 2000) {
           const fresh = !messages.has(m.id);
@@ -830,8 +863,16 @@
           say(keys.adminEnabled ? 'Connected' : 'Connected · admin off');
           client.subscribe([ns + 'history/+', ns + 'people/+', ns + 'delete/+', ns + 'announce', ns + 'control', ns + 'mod/+', ns + 'inbox/' + identity.id + '/+']);
           if (admin) client.subscribe(ns + 'audit/+');
-          try { send('people/' + identity.id, await packet({ kind: 'presence', from: identity.id, name: identity.name, box: pub(identity.box) })); }
-          catch (e) { say(e.message); }
+          const pulse = async () => {
+            if (disposed || !online) return;
+            try { send('people/' + identity.id, await packet({ kind: 'presence', from: identity.id, name: identity.name, box: pub(identity.box), at: Date.now() })); }
+            catch (e) { say(e.message); }
+          };
+          await pulse();
+          clearInterval(beat);
+          beat = setInterval(pulse, 15000);
+          clearInterval(sweep);
+          sweep = setInterval(() => { if (!disposed && navScroll) render(); }, 10000);
         });
         client.on('message', receive);
         client.on('offline', () => { online = false; if (!banned) say('Reconnecting…'); });
@@ -859,7 +900,7 @@
       root.append(gate);
     }
     join();
-    return () => { disposed = true; admin = null; client?.end(); };
+    return () => { disposed = true; clearInterval(beat); clearInterval(sweep); admin = null; client?.end(); };
   }
 
   function notes(b) {
