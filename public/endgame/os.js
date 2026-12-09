@@ -65,19 +65,16 @@
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
-  desktop.append(el('div', 'eg-edge'));
-  let dockTimer = 0;
-  const armDock = (open) => {
-    clearTimeout(dockTimer);
-    if (open) desktop.classList.add('eg-dock-open');
-    else dockTimer = setTimeout(() => desktop.classList.remove('eg-dock-open'), 420);
+  const dockKey = (event) => {
+    if (ws.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
+    if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    event.preventDefault();
+    desktop.classList.toggle('eg-dock-away');
   };
-  const dockNear = (e) => dock.contains(e.target) || e.clientX <= (desktop.classList.contains('eg-dock-open') ? 120 : 36);
-  desktop.addEventListener('pointermove', (e) => armDock(dockNear(e)));
-  desktop.addEventListener('pointerdown', (e) => armDock(dockNear(e)));
-  desktop.addEventListener('pointerleave', () => armDock(false));
-  dock.addEventListener('focusin', () => armDock(true));
-  dock.addEventListener('focusout', () => armDock(dock.contains(document.activeElement)));
+  document.addEventListener('keydown', dockKey, true);
+  frame.addEventListener('load', () => {
+    try { frame.contentDocument.addEventListener('keydown', dockKey, true); } catch {}
+  });
 
   const stage = el('section', 'eg-stage');
   stage.hidden = true;
@@ -911,4 +908,9 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
+  const hideDock = btn('', () => desktop.classList.add('eg-dock-away'));
+  hideDock.className = 'eg-key';
+  hideDock.title = 'Hide the dock';
+  hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
+  dock.append(hideDock);
 })();
