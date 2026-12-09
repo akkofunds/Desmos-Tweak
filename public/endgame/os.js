@@ -114,7 +114,7 @@
     frame.removeAttribute('hidden');
     frame.style.display = ai ? 'block' : 'none';
     if (ai) {
-      const src = assetRoot + 'intelligence.html';
+      const src = assetRoot + 'intelligence.html?v=2';
       if (frame.getAttribute('src') !== src) frame.src = src;
       return;
     }
@@ -489,7 +489,7 @@
       if (!list.length) log.append(el('p', 'eg-muted', view === 'server' ? 'Nothing here yet. Say the first thing.' : view === 'dm' ? 'No messages with them yet.' : 'No moderation copies.'));
       for (const m of list) {
         const compact = prev && prev.from === m.from && m.at - prev.at < 300000 && prev.name === m.name;
-        const row = el('article', 'eg-msg' + (compact ? ' compact' : ''));
+        const row = el('article', 'eg-msg' + (compact ? ' compact' : '') + (m.from === identity.id ? ' mine' : ''));
         row.append(compact ? el('i', 'eg-ph', '') : face(m.name, m.from));
         if (compact) row.lastChild.style.visibility = 'hidden';
         const body = el('div');
