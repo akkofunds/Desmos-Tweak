@@ -14,8 +14,22 @@ function chat(b){
  const notice='Public server messages are public. DMs are encrypted for participants and, when enabled, the administrator. Deleted messages may be retained for moderation. When admin is not configured, no moderation copies are created. This is an experimental public MQTT relay, not a confidential messaging service.';
  let disposed=false,client,admin=null,keys,identity,view='server',target='',nav,log,title,form,input,online=false,people=new Map(),messages=new Map(),archive=new Map(),deleted=new Set(),announcement=null;
  const ns='endgame-os-chat-v2-akkofunds/', enc=new TextEncoder(),dec=new TextDecoder(),sub=crypto.subtle;
- const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
- const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+function b64(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+  return btoa(s).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+function un(value) {
+  const norm = value.replaceAll("-", "+").replaceAll("_", "/");
+  const s = atob(norm + "===".slice((norm.length + 3) % 4));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+
  const alg={name:'ECDH',namedCurve:'P-256'}, sigalg={name:'ECDSA',namedCurve:'P-256'};
  const pub=({d,...p})=>p;const gen=async a=>sub.exportKey('jwk',(await sub.generateKey(a,true,a.name==='ECDH'?['deriveKey']:['sign','verify'])).privateKey);
  const idOf=async p=>b64(await sub.digest('SHA-256',enc.encode(p.x+'.'+p.y)));
