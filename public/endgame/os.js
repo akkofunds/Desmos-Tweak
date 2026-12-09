@@ -65,19 +65,6 @@
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
-  desktop.append(el('div', 'eg-edge'));
-  let dockTimer = 0;
-  const armDock = (open) => {
-    clearTimeout(dockTimer);
-    if (open) desktop.classList.add('eg-dock-open');
-    else dockTimer = setTimeout(() => desktop.classList.remove('eg-dock-open'), 420);
-  };
-  const dockNear = (e) => dock.contains(e.target) || e.clientX <= (desktop.classList.contains('eg-dock-open') ? 120 : 36);
-  desktop.addEventListener('pointermove', (e) => armDock(dockNear(e)));
-  desktop.addEventListener('pointerdown', (e) => armDock(dockNear(e)));
-  desktop.addEventListener('pointerleave', () => armDock(false));
-  dock.addEventListener('focusin', () => armDock(true));
-  dock.addEventListener('focusout', () => armDock(dock.contains(document.activeElement)));
 
   const stage = el('section', 'eg-stage');
   stage.hidden = true;
@@ -911,4 +898,9 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
+  const leave = btn('', () => ws.dispatchEvent(new Event('endgame-close')));
+  leave.className = 'eg-key';
+  leave.title = 'K toggles the calculator';
+  leave.append(el('b', '', 'K'), el('span', '', 'Toggle'));
+  dock.append(leave);
 })();
