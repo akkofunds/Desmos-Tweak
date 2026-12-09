@@ -66,7 +66,7 @@
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
   const dockKey = (event) => {
-    if (ws.hidden || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
+    if (!ws.classList.contains('eg-on') || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
     if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
     event.preventDefault();
     desktop.classList.toggle('eg-dock-away');
@@ -390,7 +390,8 @@
       return n;
     }
     const LIVE = 45000;
-    function isLive(p) { return !!p && Date.now() - (p.at || 0) < LIVE; }
+    const RECENT = 12 * 60 * 60 * 1000;
+    function isLive(p) { return !!p && Date.now() - (p.seen || 0) < LIVE; }
     function others() {
       return [...people.values()].filter((p) => p.id !== identity.id);
     }
@@ -399,17 +400,23 @@
     }
     function dmPeople() {
       const map = new Map();
-      for (const p of others()) if (!isLive(p)) map.set(p.id, p);
+      const talked = new Set();
       for (const m of messages.values()) {
-        if (m.kind !== 'dm') continue;
+        if (m.kind !== 'dm' || deleted.has(m.id)) continue;
         const id = m.from === identity.id ? m.to : m.from;
-        if (!id || id === identity.id || map.has(id)) continue;
+        if (id && id !== identity.id) talked.add(id);
+      }
+      for (const id of talked) {
         const known = people.get(id);
-        map.set(id, known || { id, name: nameOf(id), box: known?.box, at: known?.at || 0 });
+        map.set(id, known || { id, name: nameOf(id), seen: 0 });
+      }
+      for (const p of others()) {
+        if (isLive(p) || map.has(p.id)) continue;
+        if (p.seen && Date.now() - p.seen < RECENT) map.set(p.id, p);
       }
       if (view === 'dm' && target && target !== identity.id && !map.has(target)) {
         const known = people.get(target);
-        map.set(target, known || { id: target, name: nameOf(target), at: known?.at || 0 });
+        map.set(target, known || { id: target, name: nameOf(target), seen: known?.seen || 0 });
       }
       return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -460,9 +467,10 @@
       root.append(warnBox);
     }
 
-    function render() {
+    function paintLists() {
       if (!navScroll || disposed || banned) return;
-      const bottom = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+      const navAt = navScroll.scrollTop;
+      const peopleAt = peopleBox.scrollTop;
       navScroll.replaceChildren();
       navScroll.append(el('div', 'eg-label', 'SERVER'));
       const general = btn('', () => { view = 'server'; target = ''; unreadServer = 0; render(); });
@@ -481,7 +489,7 @@
         if (n && !(view === 'dm' && target === p.id)) row.append(el('i', 'eg-badge', String(Math.min(n, 99))));
         navScroll.append(row);
       }
-      if (!saved.length) navScroll.append(el('p', 'eg-muted', 'Away people and saved chats show up here.'));
+      if (!saved.length) navScroll.append(el('p', 'eg-muted', 'Saved chats, and people who just left, show up here.'));
       if (admin) {
         navScroll.append(el('div', 'eg-label', 'ADMIN'));
         const archiveBtn = btn('Moderation archive', () => { view = 'audit'; render(); });
@@ -506,6 +514,45 @@
       subEl.textContent = view === 'server'
         ? (room.locked ? 'Locked' : room.slowmode ? 'Slowmode ' + room.slowmode + 's' : 'The only room')
         : view === 'dm' ? (isLive(people.get(target)) ? 'Here now' : 'Away') : view === 'audit' ? 'Admin only' : 'Pinned for everyone';
+      const here = others().filter(isLive);
+      peopleBox.replaceChildren(el('div', 'eg-label', 'HERE — ' + (here.length + 1)));
+      const me = el('div', 'eg-person');
+      me.append(face(identity.name, identity.id), el('div', '', ''));
+      me.lastChild.append(el('b', '', identity.name + ' · you'), el('small', '', 'Here'));
+      me.append(el('i', 'eg-dot on'));
+      peopleBox.append(me);
+      for (const p of here) {
+        const row = el('div', 'eg-person eg-live');
+        row.tabIndex = 0;
+        row.title = 'Message ' + p.name;
+        row.onclick = (e) => { if (e.target.closest('button')) return; view = 'dm'; target = p.id; unreadDm.set(p.id, 0); render(); };
+        row.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); row.click(); } };
+        row.append(face(p.name, p.id), el('div', '', ''));
+        row.lastChild.append(el('b', '', p.name), el('small', '', 'Active'));
+        if (admin && p.id !== identity.id) {
+          const mods = el('div', 'eg-mods');
+          mods.append(btn('Warn', () => moderate('warn', p, 'Read the room.')));
+          mods.append(btn('Kick', () => moderate('kick', p, '')));
+          mods.append(btn('Ban', () => moderate('ban', p, 'Broke the room rules.')));
+          row.append(mods);
+        } else row.append(el('i', 'eg-dot on'));
+        peopleBox.append(row);
+      }
+      navScroll.scrollTop = navAt;
+      peopleBox.scrollTop = peopleAt;
+      const lockedOut = view === 'server' && room.locked && !admin;
+      const wait = view === 'server' && !admin && room.slowmode && Date.now() - lastSent < room.slowmode * 1000;
+      input.disabled = view === 'audit' || lockedOut;
+      if (!submit.dataset.busy) submit.disabled = input.disabled;
+      input.placeholder = view === 'audit' ? 'Archive is read only' : lockedOut ? '# general is locked' : view === 'announce' ? 'Announcement…' : view === 'dm' ? 'Message ' + nameOf(target) : 'Message # general';
+      if (wait) input.placeholder = 'Slowmode · wait ' + Math.ceil((room.slowmode * 1000 - (Date.now() - lastSent)) / 1000) + 's';
+      form.hidden = view === 'audit';
+      paintSlash();
+    }
+    function paintThread() {
+      if (!log || disposed || banned) return;
+      const near = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+      const top = log.scrollTop;
       pinEl.replaceChildren();
       if (announcement?.text && view !== 'audit') pinEl.append(el('div', 'eg-pin', announcement.text));
       log.replaceChildren();
@@ -522,7 +569,6 @@
           const head = el('header');
           head.append(el('b', '', m.name));
           if (m.kind === 'dm') head.append(el('span', 'eg-kind', 'DM'));
-          if (deleted.has(m.id)) head.append(el('span', 'eg-kind', 'DELETED'));
           head.append(el('time', '', new Date(m.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })));
           body.append(head);
         }
@@ -539,39 +585,11 @@
         log.append(row);
         prev = m;
       }
-      if (bottom) log.scrollTop = log.scrollHeight;
-      const here = others().filter(isLive);
-      peopleBox.replaceChildren(el('div', 'eg-label', 'HERE — ' + (here.length + 1)));
-      const me = el('div', 'eg-person');
-      me.append(face(identity.name, identity.id), el('div', '', ''));
-      me.lastChild.append(el('b', '', identity.name + ' · you'), el('small', '', 'Here'));
-      me.append(el('i', 'eg-dot on'));
-      peopleBox.append(me);
-      for (const p of here) {
-        const row = el('div', 'eg-person eg-live');
-        row.tabIndex = 0;
-        row.title = 'Message ' + p.name;
-        row.onclick = (e) => { if (e.target.closest('button')) return; view = 'dm'; target = p.id; unreadDm.set(p.id, 0); render(); };
-        row.onkeydown = (e) => { if (e.key === 'Enter') row.onclick(); };
-        row.append(face(p.name, p.id), el('div', '', ''));
-        row.lastChild.append(el('b', '', p.name), el('small', '', 'Active'));
-        if (admin && p.id !== identity.id) {
-          const mods = el('div', 'eg-mods');
-          mods.append(btn('Warn', () => moderate('warn', p, 'Read the room.')));
-          mods.append(btn('Kick', () => moderate('kick', p, '')));
-          mods.append(btn('Ban', () => moderate('ban', p, 'Broke the room rules.')));
-          row.append(mods);
-        } else row.append(el('i', 'eg-dot on'));
-        peopleBox.append(row);
-      }
-      const lockedOut = view === 'server' && room.locked && !admin;
-      const wait = view === 'server' && !admin && room.slowmode && Date.now() - lastSent < room.slowmode * 1000;
-      input.disabled = view === 'audit' || lockedOut;
-      submit.disabled = input.disabled;
-      input.placeholder = view === 'audit' ? 'Archive is read only' : lockedOut ? '# general is locked' : view === 'announce' ? 'Announcement…' : view === 'dm' ? 'Message ' + nameOf(target) : 'Message # general';
-      if (wait) input.placeholder = 'Slowmode · wait ' + Math.ceil((room.slowmode * 1000 - (Date.now() - lastSent)) / 1000) + 's';
-      form.hidden = view === 'audit';
-      paintSlash();
+      log.scrollTop = near ? log.scrollHeight : top;
+    }
+    function render() {
+      paintLists();
+      paintThread();
     }
 
     function paintSlash() {
@@ -667,7 +685,7 @@
       }
       if (view === 'dm') {
         const peer = people.get(target);
-        if (!peer) throw Error('They are not in the room');
+        if (!peer?.box) throw Error('No key for them yet. They have to open chat once.');
         const sealed = await seal(signed, { [identity.id]: pub(identity.box), [target]: peer.box, ...(keys.adminEnabled ? { admin: keys.box } : {}) });
         send('inbox/' + target + '/' + m.id, sealed);
         send('inbox/' + identity.id + '/' + m.id, sealed);
@@ -739,10 +757,10 @@
         e.preventDefault();
         const value = input.value.trim();
         if (!value) return;
-        submit.disabled = true;
+        submit.dataset.busy = '1';
         try { await post(value); input.value = ''; input.style.height = ''; slash.hidden = true; }
         catch (err) { say(err.message); }
-        finally { submit.disabled = false; input.focus(); }
+        finally { delete submit.dataset.busy; submit.disabled = input.disabled; input.focus(); }
       };
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
@@ -825,8 +843,11 @@
         const m = await unpack(x);
         if (!m) return;
         if (path.startsWith('people/') && m.kind === 'presence' && path === 'people/' + m.from && typeof m.name === 'string' && m.name.length <= 32 && m.box?.x && m.box?.y) {
-          people.set(m.from, { id: m.from, name: m.name, box: m.box, at: typeof m.at === 'number' ? m.at : 0 });
-          render();
+          const at = typeof m.at === 'number' ? m.at : 0;
+          const fresh = at > Date.now() - 120000 && at < Date.now() + 60000;
+          const prev = people.get(m.from);
+          people.set(m.from, { id: m.from, name: m.name, box: m.box, at, seen: fresh ? Date.now() : (prev?.seen || 0) });
+          paintLists();
         } else if (path.startsWith('history/') && m.kind === 'server' && path === 'history/' + m.id && typeof m.text === 'string' && m.text.length <= 2000) {
           const fresh = !messages.has(m.id);
           messages.set(m.id, m);
@@ -872,7 +893,7 @@
           clearInterval(beat);
           beat = setInterval(pulse, 15000);
           clearInterval(sweep);
-          sweep = setInterval(() => { if (!disposed && navScroll) render(); }, 10000);
+          sweep = setInterval(() => { if (!disposed) paintLists(); }, 10000);
         });
         client.on('message', receive);
         client.on('offline', () => { online = false; if (!banned) say('Reconnecting…'); });
