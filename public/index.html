@@ -8,29 +8,19 @@
         <script type="text/javascript" src="calculator.js"></script>
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#06140f}
-#axiom-wall{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:0;pointer-events:none}
-#axiom-bar{position:relative;z-index:2;box-sizing:border-box;height:46px;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;font:500 22px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:.18em;text-transform:uppercase;background:rgba(6,22,16,.28)}
-#axiom-bar span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.35)}
-#axiom-bar:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,40,28,.18),rgba(6,16,12,.05))}
-#calculator{position:absolute;z-index:1;inset:46px 0 0;overflow:hidden;background:transparent}
-#calculator .axiom-lake{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;z-index:-1;pointer-events:none}
-#calculator .dcg-container,#calculator .dcg-main,#calculator .dcg-grapher,#calculator .dcg-graph-outer{background:transparent!important}
-#calculator .dcg-graph-outer canvas,#calculator .dcg-grapher canvas{mix-blend-mode:multiply;background:transparent!important}
-#calculator .dcg-exppanel-container,#calculator .dcg-expression-top-bar{background:rgba(255,255,255,.3)!important;backdrop-filter:blur(18px) saturate(1.35);border-right:1px solid rgba(255,255,255,.38)}
-#calculator .dcg-expressionitem,#calculator .dcg-expressionitem.dcg-shell{background:transparent!important}
-#calculator .dcg-expressionitem.dcg-selected{background:rgba(255,255,255,.48)!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+#axiom-bar{box-sizing:border-box;height:46px;background:#187A3D;color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:-1.2px}
+#calculator{position:absolute;inset:46px 0 0;overflow:hidden}
 #workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
 #workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
 #open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
 #endgame-workspace{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.045);filter:blur(18px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .8s ease,visibility 0s linear .85s}
 #endgame-workspace.eg-on{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .7s ease,visibility 0s}
 @media (prefers-reduced-motion:reduce){#endgame-workspace{transition:none;filter:none;transform:none}}
-</style><link rel="stylesheet" href="/endgame/os.css?v=33"></head>
+</style><link rel="stylesheet" href="/endgame/os.css?v=34"></head>
     <body style="margin: 0;">
         
-        <video id="axiom-wall" src="/axiom-wall.mp4" autoplay muted loop playsinline></video>
-        <header id="axiom-bar"><span>Axiom</span></header>
+        <header id="axiom-bar">Axiom</header>
         <div hidden>
             <input id="file" type="file" accept=".json">
             <input id="title" type="hidden" value="Untitled">
@@ -48,20 +38,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
         </section>
         <script>            
             window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'));
-            (function mountLake() {
-                const root = document.querySelector('#calculator .dcg-container');
-                if (!root || root.querySelector('.axiom-lake')) return;
-                const lake = document.createElement('video');
-                lake.className = 'axiom-lake';
-                lake.src = '/axiom-wall.mp4';
-                lake.autoplay = true;
-                lake.muted = true;
-                lake.loop = true;
-                lake.playsInline = true;
-                lake.setAttribute('aria-hidden', 'true');
-                root.prepend(lake);
-                lake.play().catch(() => {});
-            })();
             const workspace = document.getElementById('endgame-workspace');
             const frame = document.getElementById('endgame-frame');
             const openLink = document.getElementById('open-endgame');
@@ -215,5 +191,5 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             });
             
         </script>
-    <script src="/endgame/os.js?v=33" defer></script></body>
+    <script src="/endgame/os.js?v=34" defer></script></body>
 </html>
