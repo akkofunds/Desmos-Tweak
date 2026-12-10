@@ -3,14 +3,15 @@
     <head>
         <title>Axiom v0.1</title>
         <link rel="icon" type="image/png" href="/endgame/favicon.png">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Coral+Pixels&display=swap">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <script type="text/javascript" src="calculator.js"></script>
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:-1.2px;background:linear-gradient(90deg,#2a1020,#8a2e45,#e85d04,#ffb703,#ff8c42,#c44536,#6a2148,#2a1020);background-size:200% 100%;animation:axiom-strimer 8s linear infinite}
-#axiom-bar span{position:relative;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.75)}
+#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;color:#1a120c;display:flex;align-items:center;justify-content:center;font:400 22px/1 "Coral Pixels",sans-serif;letter-spacing:1px;background:linear-gradient(90deg,#2a1020,#8a2e45,#e85d04,#ffb703,#ff8c42,#c44536,#6a2148,#2a1020);background-size:200% 100%;animation:axiom-strimer 8s linear infinite}
+#axiom-bar span{position:relative}
 @keyframes axiom-strimer{to{background-position:200% 0}}
 #blank-gate{display:none}
 html.needs-blank #blank-gate{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1a0e12;color:#ffe7c2;font:22px/1.3 "Century Gothic","Avenir Next","Futura",sans-serif}
