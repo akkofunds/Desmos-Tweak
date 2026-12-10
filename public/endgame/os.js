@@ -66,17 +66,11 @@
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
-  const dockKey = (event) => {
-    if (!ws.classList.contains('eg-on') || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'KeyK') return;
-    if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-    event.preventDefault();
+  document.addEventListener('axiom-dock', () => {
+    if (!ws.classList.contains('eg-on')) return;
     desktop.classList.toggle('eg-dock-away');
     const dockLabel = dock.querySelector('.eg-key span');
     if (dockLabel) dockLabel.textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
-  };
-  document.addEventListener('keydown', dockKey, true);
-  frame.addEventListener('load', () => {
-    try { frame.contentDocument.addEventListener('keydown', dockKey, true); } catch {}
   });
 
   const stage = el('section', 'eg-stage');
@@ -990,7 +984,7 @@
     function openGn() {
       lib.hidden = true;
       stage.hidden = false;
-      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html';
+      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html?v=2';
     }
   }
 
@@ -1015,7 +1009,7 @@
     hideDock.querySelector('span').textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
   });
   hideDock.className = 'eg-key';
-  hideDock.title = 'Hide the dock';
+  hideDock.title = 'Hide the dock (K)';
   hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
   dock.append(hideDock);
 })();

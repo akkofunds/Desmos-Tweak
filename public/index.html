@@ -90,17 +90,71 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             function returnToCalculator() { setWorkspace(false); }
             openLink.addEventListener('click', event => {event.preventDefault();openEndgame();});
             returnButton.addEventListener('click', returnToCalculator);
-            // A normal workspace navigation shortcut; leave text inputs and code entry alone.
-            function workspaceKey(event) {
-                if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.code !== 'Backquote') return;
-                if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-                event.preventDefault();
-                setWorkspace(!workspace.classList.contains('eg-on'));
+            function exitFullscreenFrom(doc) {
+                try {
+                    if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
+                    doc.querySelectorAll('iframe').forEach((frame) => {
+                        try { if (frame.contentDocument) exitFullscreenFrom(frame.contentDocument); } catch (e) {}
+                    });
+                } catch (e) {}
             }
-            document.addEventListener('keydown', workspaceKey, true);
-            frame.addEventListener('load', () => {
-                try {frame.contentDocument.addEventListener('keydown', workspaceKey, true);} catch {}
-            });
+            function inGameFrame(frame) {
+                try {
+                    for (let node = frame; node; node = node.ownerDocument.defaultView.frameElement) {
+                        if (node.id === 'zoneFrame') return true;
+                    }
+                } catch (e) {}
+                return false;
+            }
+            // Backtick leaves a game even in fullscreen. Shift+K (the letter K, not k) toggles the dock.
+            window.__axiomHotkey = function (event, fromGame) {
+                if (!event || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+                const back = event.code === 'Backquote' || event.key === '`' || event.key === '~';
+                const dock = event.key === 'K';
+                if (!back && !dock) return;
+                if (!fromGame && event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+                if (dock && !fromGame && !workspace.classList.contains('eg-on')) return;
+                const now = Date.now();
+                if (now - (window.__axiomHotkeyAt || 0) < 80) return;
+                window.__axiomHotkeyAt = now;
+                event.preventDefault();
+                try { event.stopPropagation(); } catch (e) {}
+                if (back) {
+                    try {
+                        let view = event.view;
+                        while (view) {
+                            try { if (view.document.fullscreenElement) view.document.exitFullscreen().catch(() => {}); } catch (e) {}
+                            if (!view.parent || view.parent === view) break;
+                            view = view.parent;
+                        }
+                    } catch (e) {}
+                    exitFullscreenFrom(document);
+                    setWorkspace(!workspace.classList.contains('eg-on'));
+                } else {
+                    document.dispatchEvent(new Event('axiom-dock'));
+                }
+            };
+            function bindAxiomKeys(doc) {
+                if (!doc || doc.__axiomKeys) return;
+                let fromGame = false;
+                try { fromGame = !!(doc.defaultView && inGameFrame(doc.defaultView.frameElement)); } catch (e) {}
+                try {
+                    doc.addEventListener('keydown', (event) => window.__axiomHotkey(event, fromGame), true);
+                    doc.addEventListener('fullscreenchange', () => walkAxiomKeys(document));
+                    doc.__axiomKeys = true;
+                } catch (e) {}
+            }
+            function walkAxiomKeys(doc) {
+                bindAxiomKeys(doc);
+                let frames;
+                try { frames = doc.querySelectorAll('iframe'); } catch (e) { return; }
+                frames.forEach((frame) => {
+                    try { if (frame.contentDocument) walkAxiomKeys(frame.contentDocument); } catch (e) {}
+                });
+            }
+            walkAxiomKeys(document);
+            setInterval(() => walkAxiomKeys(document), 700);
+            document.addEventListener('fullscreenchange', () => walkAxiomKeys(document));
             // Explicit navigation shortcut for the separate Endgame workspace.
             document.querySelector('#calculator').addEventListener('keydown', (event) => {
                 if (event.key !== 'Enter' || event.isComposing) return;
@@ -219,5 +273,5 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             });
             }
         </script>
-    <script src="/endgame/os.js?v=39" defer></script></body>
+    <script src="/endgame/os.js?v=40" defer></script></body>
 </html>
