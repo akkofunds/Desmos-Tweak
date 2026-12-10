@@ -564,25 +564,29 @@
       if (!list.length) log.append(el('p', 'eg-muted', view === 'server' ? 'Nothing here yet. Say the first thing.' : view === 'dm' ? 'No messages with them yet.' : 'No moderation copies.'));
       for (const m of list) {
         const compact = prev && prev.from === m.from && m.at - prev.at < 300000 && prev.name === m.name;
-        const row = el('article', 'eg-msg' + (compact ? ' compact' : '') + (m.from === identity.id ? ' mine' : ''));
+        const mine = m.from === identity.id;
+        const row = el('article', 'eg-msg' + (compact ? ' compact' : '') + (mine ? ' mine' : ''));
+        const stamp = new Date(m.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        if (compact) row.append(el('time', 'eg-stamp', stamp));
         row.append(compact ? el('i', 'eg-ph', '') : face(m.name, m.from));
-        if (compact) row.lastChild.style.visibility = 'hidden';
-        const body = el('div');
+        const body = el('div', 'eg-body');
         if (!compact) {
           const head = el('header');
-          head.append(el('b', '', m.name));
+          const name = el('b', '', m.name);
+          name.style.color = 'hsl(' + hue(m.from) + ' 58% 72%)';
+          head.append(name);
           if (m.kind === 'dm') head.append(el('span', 'eg-kind', 'DM'));
-          head.append(el('time', '', new Date(m.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })));
+          head.append(el('time', '', stamp));
           body.append(head);
         }
         body.append(el('p', '', m.text));
-        if (view !== 'audit' && m.from === identity.id) {
+        if (view !== 'audit' && mine) {
           const actions = el('div', 'eg-row');
           actions.append(btn('Delete', async () => {
             try { send('delete/' + m.id, await packet({ from: identity.id, id: m.id, kind: 'delete' })); deleted.add(m.id); render(); }
             catch (e) { say(e.message); }
           }));
-          body.append(actions);
+          row.append(actions);
         }
         row.append(body);
         log.append(row);
