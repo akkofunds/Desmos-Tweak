@@ -46,17 +46,30 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
         </section>
         <script>
             window.__axiomCloaked = (function () {
-                try { return window.top !== window && String(window.top.location.href) === 'about:blank'; }
-                catch (e) { return false; }
+                if (window.top === window.self) return false;
+                const marked = new URLSearchParams(location.search).get('cloak') === 'blank';
+                if (!marked) return false;
+                try {
+                    const href = String(window.top.location.href || '');
+                    return href === 'about:blank' || href.indexOf('about:blank') === 0;
+                } catch (e) { return true; }
             })();
+            function cloakUrl() {
+                const url = new URL(location.href);
+                url.searchParams.set('cloak', 'blank');
+                return url.href;
+            }
             function openAboutBlank() {
+                if (window.top !== window.self) return false;
                 let tab = null;
-                try { tab = window.open('about:blank'); } catch (e) { tab = null; }
+                try { tab = window.open('about:blank', 'axiomblank'); } catch (e) { tab = null; }
                 if (!tab) return false;
-                const page = '<!doctype html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;background:#1a0e12}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src=' + JSON.stringify(location.href) + '></iframe></body></html>';
-                tab.document.open();
-                tab.document.write(page);
-                tab.document.close();
+                const page = '<!doctype html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;background:#1a0e12}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src=' + JSON.stringify(cloakUrl()) + '></iframe></body></html>';
+                try {
+                    tab.document.open();
+                    tab.document.write(page);
+                    tab.document.close();
+                } catch (e) { return false; }
                 return true;
             }
             if (!window.__axiomCloaked) {
