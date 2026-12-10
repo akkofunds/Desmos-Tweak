@@ -9,9 +9,14 @@
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:-1.2px;background:linear-gradient(90deg,#ff2a2a,#ff7a00,#ffe600,#39ff4a,#00eaff,#2f6bff,#c440ff,#ff2a2a,#ff7a00);background-size:200% 100%;animation:axiom-strimer 3.4s linear infinite}
-#axiom-bar span{position:relative;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.85)}
+#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px/1 "Century Gothic","Avenir Next","Futura","Trebuchet MS",sans-serif;letter-spacing:-1.2px;background:linear-gradient(90deg,#2a1020,#8a2e45,#e85d04,#ffb703,#ff8c42,#c44536,#6a2148,#2a1020);background-size:200% 100%;animation:axiom-strimer 8s linear infinite}
+#axiom-bar span{position:relative;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.75)}
 @keyframes axiom-strimer{to{background-position:200% 0}}
+#blank-gate{display:none}
+html.needs-blank #blank-gate{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1a0e12;color:#ffe7c2;font:22px/1.3 "Century Gothic","Avenir Next","Futura",sans-serif}
+html.needs-blank #blank-gate p{margin:0}
+html.needs-blank #blank-gate button{border:0;border-radius:999px;padding:12px 18px;background:#ff8a3d;color:#2a120c;font:inherit;cursor:pointer}
+html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #workspace-nav,html.needs-blank #endgame-workspace{display:none!important}
 #calculator{position:absolute;inset:46px 0 0;overflow:hidden}
 #workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
 #workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
@@ -22,6 +27,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 </style><link rel="stylesheet" href="/endgame/os.css?v=35"></head>
     <body style="margin: 0;">
         
+        <div id="blank-gate"><p>open about:blank</p><button type="button" id="open-blank">Open</button></div>
         <header id="axiom-bar"><span>Axiom v0.1</span></header>
         <div hidden>
             <input id="file" type="file" accept=".json">
@@ -38,7 +44,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             </div>
             <iframe id="endgame-frame" title="Endgame private AI" hidden style="width:100%;height:100%;border:0;display:block;"></iframe>
         </section>
-        <script>            
+        <script>
+            window.__axiomCloaked = (function () {
+                try { return window.top !== window && String(window.top.location.href) === 'about:blank'; }
+                catch (e) { return false; }
+            })();
+            function openAboutBlank() {
+                let tab = null;
+                try { tab = window.open('about:blank'); } catch (e) { tab = null; }
+                if (!tab) return false;
+                const page = '<!doctype html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;background:#1a0e12}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src=' + JSON.stringify(location.href) + '></iframe></body></html>';
+                tab.document.open();
+                tab.document.write(page);
+                tab.document.close();
+                return true;
+            }
+            if (!window.__axiomCloaked) {
+                document.documentElement.classList.add('needs-blank');
+                document.getElementById('open-blank').onclick = openAboutBlank;
+                openAboutBlank();
+            } else {
             window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'));
             const workspace = document.getElementById('endgame-workspace');
             const frame = document.getElementById('endgame-frame');
@@ -191,7 +216,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
                     document.getElementById('previous-version').hidden=true
                 }
             });
-            
+            }
         </script>
-    <script src="/endgame/os.js?v=35" defer></script></body>
+    <script src="/endgame/os.js?v=36" defer></script></body>
 </html>
