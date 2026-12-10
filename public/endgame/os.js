@@ -561,11 +561,13 @@
       log.replaceChildren();
       const list = (view === 'audit' ? [...archive.values()] : [...messages.values()].filter((m) => !deleted.has(m.id) && (view === 'server' ? m.kind === 'server' : view === 'dm' && m.kind === 'dm' && (m.from === target || m.to === target)))).sort((a, b) => a.at - b.at).slice(-200);
       let prev = null;
+      const seen = paintThread.seen || (paintThread.seen = new Set());
       if (!list.length) log.append(el('p', 'eg-muted', view === 'server' ? 'Nothing here yet. Say the first thing.' : view === 'dm' ? 'No messages with them yet.' : 'No moderation copies.'));
       for (const m of list) {
         const compact = prev && prev.from === m.from && m.at - prev.at < 300000 && prev.name === m.name;
         const mine = m.from === identity.id;
-        const row = el('article', 'eg-msg' + (compact ? ' compact' : '') + (mine ? ' mine' : ''));
+        const fresh = paintThread.ready && !seen.has(m.id);
+        const row = el('article', 'eg-msg' + (compact ? ' compact' : '') + (mine ? ' mine' : '') + (fresh ? ' eg-in' : ''));
         const stamp = new Date(m.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
         if (compact) row.append(el('time', 'eg-stamp', stamp));
         row.append(compact ? el('i', 'eg-ph', '') : face(m.name, m.from));
@@ -573,7 +575,7 @@
         if (!compact) {
           const head = el('header');
           const name = el('b', '', m.name);
-          name.style.color = 'hsl(' + hue(m.from) + ' 58% 72%)';
+          name.style.color = 'hsl(' + hue(m.from) + ' 58% 74%)';
           head.append(name);
           if (m.kind === 'dm') head.append(el('span', 'eg-kind', 'DM'));
           head.append(el('time', '', stamp));
@@ -590,8 +592,10 @@
         }
         row.append(body);
         log.append(row);
+        seen.add(m.id);
         prev = m;
       }
+      paintThread.ready = true;
       log.scrollTop = near ? log.scrollHeight : top;
     }
     function render() {
