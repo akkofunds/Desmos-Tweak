@@ -70,6 +70,8 @@
     if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
     event.preventDefault();
     desktop.classList.toggle('eg-dock-away');
+    const dockLabel = dock.querySelector('.eg-key span');
+    if (dockLabel) dockLabel.textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
   };
   document.addEventListener('keydown', dockKey, true);
   frame.addEventListener('load', () => {
@@ -996,7 +998,10 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
-  const hideDock = btn('', () => desktop.classList.add('eg-dock-away'));
+  const hideDock = btn('', () => {
+    desktop.classList.toggle('eg-dock-away');
+    hideDock.querySelector('span').textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
+  });
   hideDock.className = 'eg-key';
   hideDock.title = 'Hide the dock';
   hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
