@@ -45,29 +45,19 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             <iframe id="endgame-frame" title="Endgame private AI" hidden style="width:100%;height:100%;border:0;display:block;"></iframe>
         </section>
         <script>
-            window.__axiomCloaked = (function () {
-                if (window.top === window.self) return false;
-                const marked = new URLSearchParams(location.search).get('cloak') === 'blank';
-                if (!marked) return false;
-                try {
-                    const href = String(window.top.location.href || '');
-                    return href === 'about:blank' || href.indexOf('about:blank') === 0;
-                } catch (e) { return true; }
-            })();
-            function cloakUrl() {
-                const url = new URL(location.href);
-                url.searchParams.set('cloak', 'blank');
-                return url.href;
-            }
+            window.__axiomCloaked = location.protocol === 'about:';
             function openAboutBlank() {
-                if (window.top !== window.self) return false;
+                if (window.__axiomCloaked || window.top !== window.self) return false;
                 let tab = null;
-                try { tab = window.open('about:blank', 'axiomblank'); } catch (e) { tab = null; }
+                try { tab = window.open('', 'axiomblank'); } catch (e) { tab = null; }
                 if (!tab) return false;
-                const page = '<!doctype html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;background:#1a0e12}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src=' + JSON.stringify(cloakUrl()) + '></iframe></body></html>';
+                let html = document.documentElement.outerHTML.replace(/\sclass="needs-blank"/g, '');
+                html = html.replace(/<link rel="icon"[^>]*>/i, '');
+                html = html.replace(/<title>[^<]*<\/title>/i, '<title>about:blank</title>');
+                if (!/<base\s/i.test(html)) html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + location.origin + '/">');
                 try {
                     tab.document.open();
-                    tab.document.write(page);
+                    tab.document.write('<!DOCTYPE html>' + html);
                     tab.document.close();
                 } catch (e) { return false; }
                 return true;
