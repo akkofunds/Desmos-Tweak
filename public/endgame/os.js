@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (window.__axiomCloaked === false) return;
   const ws = document.getElementById('endgame-workspace');
   const frame = document.getElementById('endgame-frame');
   if (!ws || !frame) return;
