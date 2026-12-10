@@ -913,11 +913,13 @@
     }
 
     function join() {
+      const savedName = (read('mqtt-identity', {})?.name || '').trim();
+      if (savedName) { save('chat-joined', true); start(savedName); return; }
       const name = el('input');
       const agree = el('input');
       name.placeholder = 'Display name';
       name.maxLength = 32;
-      name.value = read('mqtt-identity', {})?.name || '';
+      name.value = savedName;
       agree.type = 'checkbox';
       const label = el('label');
       label.append(agree, document.createTextNode(' I understand and agree.'));
@@ -925,6 +927,7 @@
       gate.append(el('p', 'eg-kicker', 'ENDGAME  ·  ONE SERVER'), el('h2', '', 'Come in.'), el('p', '', notice), name, label, status);
       const go = btn('Join # general', () => {
         if (!agree.checked || !name.value.trim()) { say('Choose a name and accept the notice.'); return; }
+        save('chat-joined', true);
         start(name.value.trim());
       });
       go.className = 'eg-primary';
