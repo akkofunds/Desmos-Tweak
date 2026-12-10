@@ -6,7 +6,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plaster&display=swap">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script type="text/javascript" src="calculator.js"></script>
+        <script type="text/javascript" src="calculator.js?v=2"></script>
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#07060d}
@@ -26,7 +26,12 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
 #calculator .dcg-btn-light-gray{background:#1c1030!important;color:#f3e9ff!important}
 #calculator .dcg-mq-focused,#calculator .dcg-keypad-btn,#calculator .dcg-circular-icon,#calculator .dcg-thick-outline{color:#f3e9ff!important}
 #calculator .dcg-circular-icon,#calculator .dcg-thick-outline{border-color:#f3e9ff!important}
-#calculator .dcg-powered-by{filter:brightness(0) invert(1);opacity:.8}
+#calculator .dcg-powered-by{filter:brightness(0) invert(1);opacity:.85}
+#calculator .dcg-exppanel{border-right-color:#6d4a9a!important}
+#calculator .dcg-expressionitem:not(.dcg-selected){border-top-color:#5b3d86!important}
+#calculator .dcg-icon-btn,#calculator .dcg-icon-remove,#calculator .dcg-overgraph-icon,#calculator .dcg-overgraph-icon i{color:#f3e9ff!important}
+#calculator .dcg-overgraph-icon{text-shadow:none!important;background:#1c1030;border:1px solid #6d4a9a}
+#calculator .dcg-overgraph-icon i{opacity:1!important}
 #calculator .dcg-new-expression-fade{background:linear-gradient(to top,var(--dcg-custom-background-color,#12081c),transparent 50%)!important;width:44px}
 #calculator{animation:axiom-client-in .7s cubic-bezier(.16,1,.3,1)}
 #calculator .dcg-expressionitem.dcg-shell{animation:axiom-rise .46s cubic-bezier(.16,1,.3,1)}
