@@ -996,7 +996,10 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
-  const hideDock = btn('', () => desktop.classList.add('eg-dock-away'));
+  const hideDock = btn('', () => {
+    desktop.classList.toggle('eg-dock-away');
+    hideDock.querySelector('span').textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
+  });
   hideDock.className = 'eg-key';
   hideDock.title = 'Hide the dock';
   hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
