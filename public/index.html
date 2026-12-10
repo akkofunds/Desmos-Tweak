@@ -6,11 +6,11 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plaster&display=swap">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script type="text/javascript" src="calculator.js?v=2"></script>
+        <script type="text/javascript" src="calculator.js?v=3"></script>
         <!--<script type="module" src="graphData.js"></script>-->
     <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#07060d}
-#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;isolation:isolate;contain:paint;color:#f3e9ff;display:flex;align-items:center;justify-content:center;font:400 26px/1 Plaster,serif;letter-spacing:.5px;background:linear-gradient(90deg,#05040a,#14081f,#3b1468,#6d28a8,#3b1468,#14081f,#05040a);background-size:200% 100%;animation:axiom-strimer 14s linear infinite}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+#axiom-bar{box-sizing:border-box;height:46px;overflow:hidden;color:#f3e9ff;display:flex;align-items:center;justify-content:center;font:400 26px/1 Plaster,serif;letter-spacing:.5px;background:linear-gradient(90deg,#05040a,#14081f,#3b1468,#6d28a8,#3b1468,#14081f,#05040a);background-size:200% 100%;animation:axiom-strimer 14s linear infinite}
 #axiom-bar span{position:relative}
 @keyframes axiom-strimer{to{background-position:200% 0}}
 #blank-gate{display:none}
@@ -18,28 +18,13 @@ html.needs-blank #blank-gate{position:fixed;inset:0;z-index:2147483646;display:f
 html.needs-blank #blank-gate p{margin:0}
 html.needs-blank #blank-gate button{border:0;border-radius:999px;padding:12px 18px;background:#ff8a3d;color:#2a120c;font:inherit;cursor:pointer}
 html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #workspace-nav,html.needs-blank #endgame-workspace{display:none!important}
-#calculator{position:absolute;inset:46px 0 0;overflow:hidden;isolation:isolate;background:#12081c;color:#f3e9ff}
-#calculator .dcg-keypad,
-#calculator .dcg-keys-background,
-#calculator .dcg-popover-interior,
-#calculator .dcg-settings-menu{background:#12081c!important;color:#f3e9ff!important}
-#calculator .dcg-btn-light-gray{background:#1c1030!important;color:#f3e9ff!important}
-#calculator .dcg-mq-focused,#calculator .dcg-keypad-btn,#calculator .dcg-circular-icon,#calculator .dcg-thick-outline{color:#f3e9ff!important}
-#calculator .dcg-circular-icon,#calculator .dcg-thick-outline{border-color:#f3e9ff!important}
-#calculator .dcg-powered-by,#calculator .dcg-graphpaper-branding i,#calculator .dcg-expressions-branding i{color:rgba(243,233,255,.7)!important;filter:none!important;opacity:1}
-#calculator .dcg-graph-outer,#calculator canvas.dcg-graph-inner{isolation:isolate}
-#calculator .dcg-exppanel{border-right-color:#6d4a9a!important}
-#calculator .dcg-expressionitem:not(.dcg-selected){border-top-color:#5b3d86!important}
-#calculator .dcg-icon-btn,#calculator .dcg-icon-remove,#calculator .dcg-overgraph-icon,#calculator .dcg-overgraph-icon i{color:#f3e9ff!important}
-#calculator .dcg-overgraph-icon{text-shadow:none!important;background:#1c1030;border:1px solid #6d4a9a}
-#calculator .dcg-overgraph-icon i{opacity:1!important}
-#calculator .dcg-new-expression-fade{background:linear-gradient(to top,var(--dcg-custom-background-color,#12081c),transparent 50%)!important;width:44px}
-#workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#12081c;border:1px solid #3b1468;border-radius:5px;font:12px system-ui,sans-serif;color:#f3e9ff}
-#workspace-nav a{color:#e9d5ff;text-decoration:none;padding:4px}
+#calculator{position:absolute;inset:46px 0 0;overflow:hidden}
+#workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
+#workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
 #open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
-#endgame-workspace{opacity:0;visibility:hidden;pointer-events:none}
-#endgame-workspace.eg-on{opacity:1;visibility:visible;pointer-events:auto}
-@media (prefers-reduced-motion:reduce){#axiom-bar{animation:none}}
+#endgame-workspace{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.045);filter:blur(18px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .8s ease,visibility 0s linear .85s}
+#endgame-workspace.eg-on{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .7s ease,visibility 0s}
+@media (prefers-reduced-motion:reduce){#endgame-workspace{transition:none;filter:none;transform:none}#axiom-bar{animation:none}}
 </style><link rel="stylesheet" href="/endgame/os.css?v=38"></head>
     <body style="margin: 0;">
         
@@ -80,23 +65,7 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 document.getElementById('open-blank').onclick = openAboutBlank;
                 openAboutBlank();
             } else {
-            window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'), {
-              backgroundColor: '#12081c',
-              textColor: '#f3e9ff',
-              accentColor: '#c4b5fd'
-            });
-            function wakeGraph() {
-              try {
-                const canvas = document.querySelector('#calculator canvas.dcg-graph-inner');
-                if (canvas && (canvas.width < 2 || canvas.height < 2)) window.Calc.resize();
-                window.Calc.controller.requestRedrawGraph();
-              } catch (e) {}
-            }
-            setTimeout(wakeGraph, 350);
-            setTimeout(wakeGraph, 1000);
-            document.addEventListener('visibilitychange', () => {
-              if (document.visibilityState === 'visible') wakeGraph();
-            });
+            window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'));
             const workspace = document.getElementById('endgame-workspace');
             const frame = document.getElementById('endgame-frame');
             const openLink = document.getElementById('open-endgame');
