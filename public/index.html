@@ -131,8 +131,28 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 const url = new URL(location.href);
                 url.searchParams.set('ab', '1');
                 const src = url.href.replace(/&/g, '&').replace(/"/g, '%22');
+                const shell = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title><style>'
+                    + 'html,body{margin:0;height:100%;overflow:hidden;background:#110818}'
+                    + 'iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#110818}'
+                    + '#veil{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#110818;transition:opacity .85s cubic-bezier(.4,0,.2,1)}'
+                    + '#veil.gone{opacity:0;pointer-events:none}'
+                    + 'svg{width:min(640px,78vw);height:auto;display:block}'
+                    + '.ghost{fill:none;stroke:#3a2758;stroke-width:2.2;stroke-linecap:round}'
+                    + '.origin{fill:none;stroke:#c4b5fd;stroke-width:1.4;stroke-linecap:round}'
+                    + '.comet{fill:none;stroke:#f4ecff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:10 90;animation:loop 1.8s linear infinite}'
+                    + '@keyframes loop{to{stroke-dashoffset:-100}}'
+                    + '</style></head><body><div id="veil"><svg viewBox="0 0 240 140" aria-hidden="true">'
+                    + '<path pathLength="100" class="ghost" d="M120 70C120 70 98 24 58 24C16 24 16 116 58 116C98 116 120 70 120 70C120 70 142 24 182 24C224 24 224 116 182 116C142 116 120 70 120 70"/>'
+                    + '<path pathLength="100" class="comet" d="M120 70C120 70 98 24 58 24C16 24 16 116 58 116C98 116 120 70 120 70C120 70 142 24 182 24C224 24 224 116 182 116C142 116 120 70 120 70"/>'
+                    + '<path class="origin" d="M120 61v18M111 70h18"/>'
+                    + '</svg></div><iframe name="axiom-blank" allow="fullscreen" allowfullscreen src="' + src + '"></iframe>'
+                    + '<script>var v=document.getElementById("veil"),f=document.querySelector("iframe"),t0=Date.now(),done=false;'
+                    + 'if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.querySelector(".comet").style.animation="none"}'
+                    + 'function go(){if(done)return;done=true;var hold=Math.max(0,2000-(Date.now()-t0));'
+                    + 'setTimeout(function(){v.classList.add("gone");setTimeout(function(){v.remove()},900)},hold)}'
+                    + 'f.addEventListener("load",go);setTimeout(go,8000);' + '<' + '/script></body></html>';
                 tab.document.open();
-                tab.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe name="axiom-blank" allow="fullscreen" allowfullscreen src="' + src + '"></iframe></body></html>');
+                tab.document.write(shell);
                 tab.document.close();
                 return true;
             }
@@ -147,16 +167,7 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                     if (note) note.hidden = false;
                 };
             } else {
-            const axiomLoad = document.getElementById('axiom-load');
-            if (axiomLoad) axiomLoad.hidden = false;
             window.Calc = Desmos.GraphingCalculator(document.querySelector('#calculator'));
-            const revealClient = () => {
-                if (!axiomLoad) return;
-                axiomLoad.classList.add('out');
-                setTimeout(() => axiomLoad.remove(), 980);
-            };
-            if (matchMedia('(prefers-reduced-motion: reduce)').matches) revealClient();
-            else setTimeout(revealClient, 2000);
             const workspace = document.getElementById('endgame-workspace');
             const frame = document.getElementById('endgame-frame');
             const openLink = document.getElementById('open-endgame');
