@@ -978,7 +978,7 @@
     function openGn() {
       lib.hidden = true;
       stage.hidden = false;
-      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html?v=4';
+      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html?v=5';
     }
   }
 

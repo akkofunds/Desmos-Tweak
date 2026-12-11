@@ -92,7 +92,8 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             returnButton.addEventListener('click', returnToCalculator);
             function exitFullscreenFrom(doc) {
                 try {
-                    if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
+                    if (doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+                    else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) doc.webkitExitFullscreen();
                     doc.querySelectorAll('iframe').forEach((frame) => {
                         try { if (frame.contentDocument) exitFullscreenFrom(frame.contentDocument); } catch (e) {}
                     });
@@ -128,16 +129,23 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 }
                 if (back) {
                     try {
-                        let view = event.view;
+                        let view = event.view || window;
                         while (view) {
-                            try { if (view.document.fullscreenElement) view.document.exitFullscreen().catch(() => {}); } catch (e) {}
+                            try {
+                                const doc = view.document;
+                                if (doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+                                else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+                            } catch (e) {}
                             if (!view.parent || view.parent === view) break;
                             view = view.parent;
                         }
                     } catch (e) {}
                     exitFullscreenFrom(document);
                     if (window.__axiomOverlayOpen && window.__axiomOverlayKey) window.__axiomOverlayKey('Escape');
-                    setWorkspace(!workspace.classList.contains('eg-on'));
+                    if (fromGame || workspace.classList.contains('eg-on')) setWorkspace(false);
+                    else setWorkspace(true);
+                    setTimeout(() => exitFullscreenFrom(document), 60);
+                    setTimeout(() => exitFullscreenFrom(document), 280);
                 } else if (window.__axiomOverlayKey) {
                     window.__axiomOverlayKey(event.key);
                 }
@@ -148,7 +156,8 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 try { fromGame = !!(doc.defaultView && inGameFrame(doc.defaultView.frameElement)); } catch (e) {}
                 try {
                     doc.addEventListener('keydown', (event) => {
-                        if (window.__axiomOverlayOpen) {
+                        const grab = window.__axiomOverlayOpen || (fromGame && (event.code === 'Backquote' || event.key === '`' || event.key === '~' || event.code === 'KeyK'));
+                        if (grab) {
                             event.preventDefault();
                             try { event.stopImmediatePropagation(); } catch (e) {}
                         }
@@ -287,5 +296,5 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             });
             }
         </script>
-    <script src="/endgame/os.js?v=42" defer></script></body>
+    <script src="/endgame/os.js?v=43" defer></script></body>
 </html>

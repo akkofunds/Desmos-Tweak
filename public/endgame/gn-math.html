@@ -807,7 +807,7 @@ footer {
 const container = document.getElementById('container');
 const zoneViewer = document.getElementById('zoneViewer');
 let zoneFrame = document.getElementById('zoneFrame');
-const axiomGuardSource = "(function(){if(window.__axiomGuard)return;window.__axiomGuard=1;var src=document.currentScript&&document.currentScript.textContent;function host(){try{var w=window;while(w){if(typeof w.__axiomHotkey==='function')return w;if(!w.parent||w.parent===w)break;w=w.parent;}}catch(e){}return null;}function onKey(e){var back=e.code==='Backquote'||e.key==='`'||e.key==='~';var dock=e.code==='KeyK';var h=host();var nav=!!(h&&h.__axiomOverlayOpen&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Enter'||e.key==='Escape'||e.key==='K'||back));if(h&&h.__axiomOverlayOpen){e.preventDefault();try{e.stopImmediatePropagation();}catch(x){}if(!e.repeat||nav)h.__axiomHotkey(e,true);return;}if((e.repeat&&!nav)||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||(!back&&!dock&&!nav))return;if(!h)return;e.preventDefault();try{e.stopImmediatePropagation();}catch(x){}h.__axiomHotkey(e,true);}window.addEventListener('keydown',onKey,true);function arm(doc){try{if(!doc||!src||(doc.defaultView&&doc.defaultView.__axiomGuard))return;var s=doc.createElement('script');s.textContent=src;(doc.head||doc.documentElement).prepend(s);}catch(e){}}setInterval(function(){var list;try{list=document.querySelectorAll('iframe');}catch(e){return;}for(var i=0;i<list.length;i++){try{if(list[i].contentDocument)arm(list[i].contentDocument);}catch(e){}}},500);})();";
+const axiomGuardSource = "(function(){if(window.__axiomGuard)return;window.__axiomGuard=1;var src=document.currentScript&&document.currentScript.textContent;function host(){try{var w=window;while(w){if(typeof w.__axiomHotkey==='function')return w;if(!w.parent||w.parent===w)break;w=w.parent;}}catch(e){}return null;}function onKey(e){var back=e.code==='Backquote'||e.key==='`'||e.key==='~';var dock=e.code==='KeyK';var h=host();var nav=!!(h&&h.__axiomOverlayOpen&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Enter'||e.key==='Escape'||e.key==='K'||e.key==='k'||back));if(back){try{var w=window;while(w){var d=w.document;if(d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen();else if(d.webkitFullscreenElement&&d.webkitExitFullscreen)d.webkitExitFullscreen();if(!w.parent||w.parent===w)break;w=w.parent;}}catch(x){}}if(h&&h.__axiomOverlayOpen){e.preventDefault();try{e.stopImmediatePropagation();}catch(x){}if(!e.repeat||nav)h.__axiomHotkey(e,true);return;}if((e.repeat&&!nav)||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||(!back&&!dock&&!nav))return;if(!h)return;e.preventDefault();try{e.stopImmediatePropagation();}catch(x){}h.__axiomHotkey(e,true);}window.addEventListener('keydown',onKey,true);document.addEventListener('keydown',onKey,true);function arm(doc){try{if(!doc||!src||(doc.defaultView&&doc.defaultView.__axiomGuard))return;var s=doc.createElement('script');s.textContent=src;(doc.head||doc.documentElement).prepend(s);}catch(e){}}setInterval(function(){var list;try{list=document.querySelectorAll('iframe');}catch(e){return;}for(var i=0;i<list.length;i++){try{if(list[i].contentDocument)arm(list[i].contentDocument);}catch(e){}}},500);})();";
 function axiomGuardTag() {
     return '<' + 'script>' + axiomGuardSource + '<' + '/script>';
 }
@@ -822,6 +822,29 @@ function armZoneFrame() {
     } catch (e) {}
 }
 setInterval(armZoneFrame, 500);
+window.addEventListener('keydown', (event) => {
+    const back = event.code === 'Backquote' || event.key === '`' || event.key === '~';
+    const dock = event.code === 'KeyK';
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || (!back && !dock)) return;
+    if (!back && event.target && event.target.closest && event.target.closest('input,textarea,select')) return;
+    let host = null;
+    try {
+        let win = window;
+        while (win) {
+            if (typeof win.__axiomHotkey === 'function') host = win;
+            if (!win.parent || win.parent === win) break;
+            win = win.parent;
+        }
+    } catch (e) {}
+    if (!host) return;
+    if (back) {
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+    }
+    event.preventDefault();
+    try { event.stopPropagation(); } catch (e) {}
+    host.__axiomHotkey(event, true);
+}, true);
 const searchBar = document.getElementById('searchBar');
 const sortOptions = document.getElementById('sortOptions');
 const filterOptions = document.getElementById('filterOptions');
