@@ -57,7 +57,13 @@
   setInterval(tick, 15000);
 
   const hero = el('div', 'eg-hero');
-  hero.append(el('p', 'eg-kicker', 'PERSONAL OPERATING ENVIRONMENT'), el('h1', '', 'endgame.'), el('p', 'eg-sub', 'ONE DESK  ·  ONE ROOM'));
+  const heroTitle = el('h1');
+  for (const [i, ch] of [...'endgame.'].entries()) {
+    const letter = el('span', 'eg-ch', ch);
+    letter.style.setProperty('--i', i);
+    heroTitle.append(letter);
+  }
+  hero.append(el('p', 'eg-kicker', 'PERSONAL OPERATING ENVIRONMENT'), heroTitle, el('p', 'eg-sub', 'ONE DESK  ·  ONE ROOM'));
   desktop.append(hero);
   const tiles = el('div', 'eg-tiles');
   desktop.append(tiles);
