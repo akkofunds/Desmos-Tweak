@@ -66,12 +66,6 @@
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
   desktop.append(dock);
-  document.addEventListener('axiom-dock', () => {
-    if (!ws.classList.contains('eg-on')) return;
-    desktop.classList.toggle('eg-dock-away');
-    const dockLabel = dock.querySelector('.eg-key span');
-    if (dockLabel) dockLabel.textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
-  });
 
   const stage = el('section', 'eg-stage');
   stage.hidden = true;
@@ -984,7 +978,7 @@
     function openGn() {
       lib.hidden = true;
       stage.hidden = false;
-      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html?v=2';
+      if (!view.getAttribute('src')) view.src = assetRoot + 'gn-math.html?v=3';
     }
   }
 
@@ -1004,12 +998,111 @@
     b.append(icon(path), el('span', '', name));
     dock.append(b);
   }
-  const hideDock = btn('', () => {
-    desktop.classList.toggle('eg-dock-away');
-    hideDock.querySelector('span').textContent = desktop.classList.contains('eg-dock-away') ? 'Show' : 'Hide';
-  });
-  hideDock.className = 'eg-key';
-  hideDock.title = 'Hide the dock (K)';
-  hideDock.append(el('b', '', 'K'), el('span', '', 'Hide'));
-  dock.append(hideDock);
+  const overlayKey = btn('', () => window.__axiomOverlayKey?.('K'));
+  overlayKey.className = 'eg-key';
+  overlayKey.title = 'App overlay (K)';
+  overlayKey.append(el('b', '', 'K'), el('span', '', 'Apps'));
+  dock.append(overlayKey);
+
+  const overlayStyle = document.createElement('style');
+  overlayStyle.textContent = '#axiom-ov{position:fixed;inset:0;z-index:2147483646;display:none;color:#f4f7f2;font-family:Georgia,"Iowan Old Style",serif}#axiom-ov.on{display:block}#axiom-ov .axiom-ov-scrim{position:absolute;inset:0;background:rgba(0,0,0,.42)}#axiom-ov .axiom-ov-panel{position:absolute;left:28px;top:50%;width:min(300px,calc(100vw - 56px));transform:translateY(-50%);background:rgba(10,14,12,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 12px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}#axiom-ov .axiom-ov-kicker{margin:0 8px 4px;font:11px/1 system-ui,sans-serif;letter-spacing:.22em;color:#b7c4b8}#axiom-ov h2{margin:0 8px 12px;font:normal 28px/1 Georgia,serif;letter-spacing:-.03em}#axiom-ov button{display:flex;width:100%;align-items:baseline;gap:10px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;padding:10px 12px;cursor:pointer;font:inherit;text-align:left}#axiom-ov button b{font:normal 20px/1 Georgia,serif}#axiom-ov button span{margin-left:auto;font:11px/1 system-ui,sans-serif;letter-spacing:.06em;color:#b7c4b8}#axiom-ov button.on{background:#d6ee8a;color:#152018}#axiom-ov button.on span{color:#3c4a32}#axiom-ov .axiom-ov-hint{margin:10px 8px 0;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:#b7c4b8}';
+  const overlay = el('div');
+  overlay.id = 'axiom-ov';
+  const scrim = el('div', 'axiom-ov-scrim');
+  const panel = el('div', 'axiom-ov-panel');
+  const list = el('div');
+  panel.append(el('p', 'axiom-ov-kicker', 'ENDGAME'), el('h2', '', 'Apps'), list, el('p', 'axiom-ov-hint', 'ARROWS MOVE  ·  ENTER OPENS  ·  K CLOSES'));
+  overlay.append(scrim, panel);
+  let overlayOn = false;
+  let overlayIndex = 0;
+  const choices = () => [
+    { name: 'Calculator', blurb: 'Graph', run() { window.__axiomSetWorkspace?.(false); } },
+    ...apps.map(([name, , action, blurb]) => ({ name, blurb, run: action }))
+  ];
+  function overlayDocument() {
+    let host = document;
+    function walk(doc) {
+      let node;
+      try { node = doc.fullscreenElement; } catch (e) { return; }
+      if (node && node.tagName === 'IFRAME' && node.contentDocument) {
+        host = node.contentDocument;
+        walk(node.contentDocument);
+        return;
+      }
+      if (node) host = doc;
+      try { doc.querySelectorAll('iframe').forEach((frame) => { if (frame.contentDocument) walk(frame.contentDocument); }); } catch (e) {}
+    }
+    walk(document);
+    return host;
+  }
+  function placeOverlay() {
+    const doc = overlayDocument();
+    try {
+      const node = doc.fullscreenElement;
+      if (node && node.tagName !== 'IFRAME' && node !== doc.documentElement) {
+        doc.exitFullscreen();
+        doc.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+    const parent = doc.body || doc.documentElement;
+    if (!parent) return;
+    if (overlayStyle.ownerDocument !== doc) doc.adoptNode(overlayStyle);
+    if (overlay.ownerDocument !== doc) doc.adoptNode(overlay);
+    (doc.head || doc.documentElement).appendChild(overlayStyle);
+    parent.appendChild(overlay);
+  }
+  function leaveFullscreen() {
+    function walk(doc) {
+      try {
+        if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
+        doc.querySelectorAll('iframe').forEach((frame) => { if (frame.contentDocument) walk(frame.contentDocument); });
+      } catch (e) {}
+    }
+    walk(document);
+  }
+  function paintOverlay() {
+    list.replaceChildren();
+    choices().forEach((choice, index) => {
+      const card = el('button');
+      card.type = 'button';
+      if (index === overlayIndex) card.className = 'on';
+      card.append(el('b', '', choice.name), el('span', '', choice.blurb));
+      card.onclick = () => { overlayIndex = index; chooseOverlay(); };
+      list.append(card);
+    });
+  }
+  function showOverlay() {
+    const items = choices();
+    const current = active || 'Games';
+    const at = items.findIndex((choice) => choice.name === current);
+    overlayIndex = at < 0 ? 0 : at;
+    overlayOn = true;
+    window.__axiomOverlayOpen = true;
+    placeOverlay();
+    paintOverlay();
+    overlay.classList.add('on');
+  }
+  function hideOverlay() {
+    overlayOn = false;
+    window.__axiomOverlayOpen = false;
+    overlay.classList.remove('on');
+  }
+  function chooseOverlay() {
+    const choice = choices()[overlayIndex];
+    if (!choice) return;
+    hideOverlay();
+    if (choice.name === active) return;
+    leaveFullscreen();
+    choice.run();
+  }
+  scrim.onclick = hideOverlay;
+  window.__axiomOverlayKey = (key) => {
+    if (!ws.classList.contains('eg-on') && !overlayOn) return;
+    if (key === 'K') { overlayOn ? hideOverlay() : showOverlay(); return; }
+    if (!overlayOn) return;
+    if (key === 'Escape') { hideOverlay(); return; }
+    if (key === 'ArrowLeft' || key === 'ArrowUp') { overlayIndex = (overlayIndex + choices().length - 1) % choices().length; paintOverlay(); return; }
+    if (key === 'ArrowRight' || key === 'ArrowDown') { overlayIndex = (overlayIndex + 1) % choices().length; paintOverlay(); }
+    if (key === 'Enter') chooseOverlay();
+  };
 })();

@@ -106,19 +106,26 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 } catch (e) {}
                 return false;
             }
-            // Backtick leaves a game even in fullscreen. Shift+K (the letter K, not k) toggles the dock.
+            window.__axiomSetWorkspace = setWorkspace;
+            // Backtick leaves a game even in fullscreen. K opens the app overlay. Arrows and Enter work while it is open.
             window.__axiomHotkey = function (event, fromGame) {
-                if (!event || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (!event || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+                const overlay = !!window.__axiomOverlayOpen;
                 const back = event.code === 'Backquote' || event.key === '`' || event.key === '~';
-                const dock = event.key === 'K';
-                if (!back && !dock) return;
-                if (!fromGame && event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-                if (dock && !fromGame && !workspace.classList.contains('eg-on')) return;
+                const toggle = event.key === 'K';
+                const nav = overlay && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Enter' || event.key === 'Escape');
+                if (event.repeat && !nav) return;
+                if (!back && !toggle && !nav && !overlay) return;
+                if (!fromGame && !overlay && event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+                if (toggle && !overlay && !fromGame && !workspace.classList.contains('eg-on')) return;
                 const now = Date.now();
-                if (now - (window.__axiomHotkeyAt || 0) < 80) return;
+                if (event.key === window.__axiomHotkeySig && now - (window.__axiomHotkeyAt || 0) < 30) return;
+                window.__axiomHotkeySig = event.key;
                 window.__axiomHotkeyAt = now;
-                event.preventDefault();
-                try { event.stopPropagation(); } catch (e) {}
+                if (back || toggle || nav || overlay) {
+                    event.preventDefault();
+                    try { event.stopPropagation(); } catch (e) {}
+                }
                 if (back) {
                     try {
                         let view = event.view;
@@ -129,9 +136,10 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                         }
                     } catch (e) {}
                     exitFullscreenFrom(document);
+                    if (window.__axiomOverlayOpen && window.__axiomOverlayKey) window.__axiomOverlayKey('Escape');
                     setWorkspace(!workspace.classList.contains('eg-on'));
-                } else {
-                    document.dispatchEvent(new Event('axiom-dock'));
+                } else if (window.__axiomOverlayKey) {
+                    window.__axiomOverlayKey(event.key);
                 }
             };
             function bindAxiomKeys(doc) {
@@ -139,7 +147,13 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 let fromGame = false;
                 try { fromGame = !!(doc.defaultView && inGameFrame(doc.defaultView.frameElement)); } catch (e) {}
                 try {
-                    doc.addEventListener('keydown', (event) => window.__axiomHotkey(event, fromGame), true);
+                    doc.addEventListener('keydown', (event) => {
+                        if (window.__axiomOverlayOpen) {
+                            event.preventDefault();
+                            try { event.stopImmediatePropagation(); } catch (e) {}
+                        }
+                        window.__axiomHotkey(event, fromGame);
+                    }, true);
                     doc.addEventListener('fullscreenchange', () => walkAxiomKeys(document));
                     doc.__axiomKeys = true;
                 } catch (e) {}
@@ -273,5 +287,5 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             });
             }
         </script>
-    <script src="/endgame/os.js?v=40" defer></script></body>
+    <script src="/endgame/os.js?v=41" defer></script></body>
 </html>
