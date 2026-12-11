@@ -56,7 +56,7 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 url.searchParams.set('ab', '1');
                 const src = url.href.replace(/&/g, '&').replace(/"/g, '%22');
                 tab.document.open();
-                tab.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe name="axiom-blank" src="' + src + '"></iframe></body></html>');
+                tab.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe name="axiom-blank" allow="fullscreen" allowfullscreen src="' + src + '"></iframe></body></html>');
                 tab.document.close();
                 return true;
             }
@@ -112,7 +112,7 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 if (!event || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
                 const overlay = !!window.__axiomOverlayOpen;
                 const back = event.code === 'Backquote' || event.key === '`' || event.key === '~';
-                const toggle = event.key === 'K';
+                const toggle = event.code === 'KeyK';
                 const nav = overlay && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Enter' || event.key === 'Escape');
                 if (event.repeat && !nav) return;
                 if (!back && !toggle && !nav && !overlay) return;
@@ -287,5 +287,5 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
             });
             }
         </script>
-    <script src="/endgame/os.js?v=41" defer></script></body>
+    <script src="/endgame/os.js?v=42" defer></script></body>
 </html>
