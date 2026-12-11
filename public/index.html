@@ -14,41 +14,25 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 #axiom-bar span{position:relative}
 @keyframes axiom-strimer{to{background-position:200% 0}}
 #blank-gate{display:none}
-html.needs-blank #blank-gate{position:fixed;inset:0;z-index:2147483646;display:block;overflow:hidden;color:#f4ecff;background:#05030a;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
-html.needs-blank #blank-gate:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 520px at 50% 42%,rgba(109,40,168,.5),transparent 62%),radial-gradient(520px 380px at 12% 88%,rgba(76,29,149,.35),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55))}
-.gate-bloom{position:absolute;left:50%;top:46%;width:720px;height:720px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,rgba(196,181,253,.28),transparent 66%);animation:gate-drift 14s ease-in-out infinite alternate}
-@keyframes gate-drift{from{transform:translate(-50%,-50%) scale(.92)}to{transform:translate(-44%,-58%) scale(1.08)}}
-.gate-scene{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 28px}
-.gate-corners{position:absolute;inset:22px;pointer-events:none}
-.gate-corners i{position:absolute;width:34px;height:34px;border:1px solid rgba(196,181,253,.8);opacity:0;animation:gate-rise .7s ease forwards}
-.gate-corners i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
-.gate-corners i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;animation-delay:.12s}
-.gate-corners i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;animation-delay:.24s}
-.gate-corners i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;animation-delay:.36s}
-.gate-reel{position:absolute;top:36px;left:0;right:0;margin:0;font:11px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.46em;color:rgba(196,181,253,.7);opacity:0;animation:gate-rise .8s ease .45s forwards}
-.gate-kicker{margin:0 0 18px;font:11px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.42em;color:#c4b5fd}
-.gate-welcome h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:.06em;font:normal clamp(40px,6vw,78px)/.95 Georgia,"Iowan Old Style",serif;letter-spacing:-.045em}
-.gate-welcome h1 span{display:block;opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(22px);animation:gate-clip 1.15s cubic-bezier(.16,1,.3,1) forwards}
-.gate-welcome h1 span:first-child{animation-delay:1.05s}
-.gate-welcome h1 span:last-child{animation-delay:1.7s;font-family:Plaster,serif;font-size:.78em;letter-spacing:.04em;line-height:1.15}
-.gate-line{margin:26px 0 0;font:italic clamp(20px,2.4vw,28px)/1.35 Georgia,"Iowan Old Style",serif;color:#eadfff;opacity:0;animation:gate-rise 1s cubic-bezier(.16,1,.3,1) 2.55s forwards}
-.gate-by{margin:16px 0 0;font:12px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.28em;color:#cbbbe4;opacity:0;animation:gate-rise 1s cubic-bezier(.16,1,.3,1) 3.15s forwards}
-.gate-rule{width:min(240px,46vw);height:1px;margin-top:28px;background:rgba(255,255,255,.1);overflow:hidden}
-.gate-rule i{display:block;height:100%;width:0;background:#c4b5fd;animation:gate-fill 1.2s cubic-bezier(.16,1,.3,1) 3.55s forwards}
-.gate-welcome .gate-kicker{opacity:0;animation:gate-rise .9s cubic-bezier(.16,1,.3,1) .7s forwards}
-.gate-welcome{animation:gate-leave 1s ease 6.5s forwards;pointer-events:none}
-.gate-enter h2{margin:0;max-width:14em;font:normal clamp(40px,5.6vw,76px)/.96 Georgia,"Iowan Old Style",serif;letter-spacing:-.045em}
-.gate-enter > p{margin:18px 0 0;color:#ddd0f4;font-size:17px;letter-spacing:.01em}
-.gate-enter{opacity:0;animation:gate-rise 1.2s cubic-bezier(.16,1,.3,1) 7.05s both}
-.gate-enter .gate-kicker{opacity:0;animation:gate-rise .8s ease 7.2s both}
-#open-blank{margin-top:34px;border:0;border-radius:999px;padding:16px 34px;background:#c4b5fd;color:#16081f;font:650 12px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;opacity:0;animation:gate-rise .8s cubic-bezier(.16,1,.3,1) 7.55s both}
-#open-blank:hover{background:#ddd6fe}
-#open-blank:focus-visible{outline:2px solid #f4ecff;outline-offset:5px}
-.gate-enter > .gate-note{margin-top:16px;color:#e7c8ff;font-size:13px;letter-spacing:.03em}
-@keyframes gate-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes gate-clip{to{opacity:1;clip-path:inset(0 0 -20% 0);transform:none}}
+html.needs-blank #blank-gate{position:fixed;inset:0;z-index:2147483646;display:block;overflow:hidden;color:#f4ecff;background:#110818;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+.gate-scene{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 28px}
+.lockup{display:flex;flex-direction:column;align-items:center}
+.pre{margin:0 0 10px;font:500 13px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#c4b5fd;opacity:0;animation:gate-fade .45s ease .85s forwards}
+.name{margin:0;font:400 clamp(88px,16vw,168px)/.86 Plaster,serif;color:#f7f1ff;clip-path:inset(0 50% 0 50%);animation:gate-slit 1.05s cubic-bezier(.77,0,.18,1) .2s forwards}
+.client{margin:14px 0 0;font:normal clamp(22px,3vw,34px)/1 Georgia,"Iowan Old Style",serif;color:#f4ecff;opacity:0;animation:gate-fade .4s ease 1.05s forwards}
+.gate-line{margin:28px 0 0;font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#ddd2f2;opacity:0;animation:gate-fade .4s ease 1.35s forwards}
+.gate-by{margin:8px 0 0;font:13px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#b7a6d4;opacity:0;animation:gate-fade .4s ease 1.5s forwards}
+.gate-welcome{animation:gate-leave .4s ease 4.2s forwards;pointer-events:none}
+.gate-enter h2{margin:0;max-width:12em;font:normal clamp(36px,5vw,64px)/1 Georgia,"Iowan Old Style",serif;letter-spacing:-.04em}
+.gate-enter > p{margin:16px 0 0;color:#ddd0f4;font-size:16px}
+.gate-enter{opacity:0;animation:gate-fade .4s ease 4.45s forwards}
+#open-blank{margin-top:28px;border:0;border-radius:999px;padding:14px 28px;background:#f4ecff;color:#16081f;font:600 13px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+#open-blank:hover{background:#fff}
+#open-blank:focus-visible{outline:2px solid #f4ecff;outline-offset:4px}
+.gate-enter > .gate-note{margin-top:14px;color:#e7c8ff;font-size:13px}
+@keyframes gate-slit{to{clip-path:inset(0 -4% 0 -4%)}}
+@keyframes gate-fade{from{opacity:0}to{opacity:1}}
 @keyframes gate-leave{to{opacity:0;visibility:hidden}}
-@keyframes gate-fill{to{width:100%}}
 html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #workspace-nav,html.needs-blank #endgame-workspace,#axiom-load{display:none!important}
 #axiom-load{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(880px 520px at 50% 42%,rgba(109,40,168,.42),transparent 64%),linear-gradient(165deg,#14081f,#07060d 52%,#05030a);color:#f4ecff;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
 #axiom-load[hidden]{display:none!important}
@@ -65,28 +49,25 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
 .load-meter{margin:18px auto 0;width:min(260px,64%);height:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .load-meter i{display:block;height:100%;width:0;background:#c4b5fd;animation:gate-fill 2s cubic-bezier(.65,0,.25,1) forwards}
 #calculator{position:absolute;inset:46px 0 0;overflow:hidden}
-#workspace-nav{position:fixed;bottom:12px;right:12px;z-index:100;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #ddd;border-radius:5px;font:12px system-ui,sans-serif}
-#workspace-nav a{color:#6240a3;text-decoration:none;padding:4px}
+#workspace-nav,.dcg-graphpaper-branding{display:none!important}
 #open-endgame,#eg-outer-controls,#return-calculator{display:none!important}
 #endgame-workspace{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.045);filter:blur(18px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .8s ease,visibility 0s linear .85s}
 #endgame-workspace.eg-on{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1),filter .7s ease,visibility 0s}
-@media (prefers-reduced-motion:reduce){#endgame-workspace{transition:none;filter:none;transform:none}#axiom-bar,.gate-bloom,.load-axis,.load-curve,.load-meter i{animation:none}.gate-welcome{display:none}.gate-enter,.gate-enter *,#open-blank{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}#axiom-load{display:none!important}}
+@media (prefers-reduced-motion:reduce){#endgame-workspace{transition:none;filter:none;transform:none}#axiom-bar{animation:none}.gate-welcome{display:none}.name{clip-path:none}.gate-enter,.pre,.client,.gate-line,.gate-by,#open-blank{animation:none!important;opacity:1!important}}
 </style><link rel="stylesheet" href="/endgame/os.css?v=40"></head>
     <body style="margin: 0;">
         
         <div id="blank-gate">
-            <div class="gate-bloom"></div>
             <section class="gate-scene gate-welcome">
-                <div class="gate-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <p class="gate-reel">REEL 01</p>
-                <p class="gate-kicker">AXIOM</p>
-                <h1><span>Welcome to</span><span>Axiom Client</span></h1>
+                <div class="lockup">
+                    <p class="pre">Welcome to</p>
+                    <p class="name">Axiom</p>
+                    <p class="client">Client</p>
+                </div>
                 <p class="gate-line">A mod for Desmos.</p>
                 <p class="gate-by">Made by Akko</p>
-                <div class="gate-rule" aria-hidden="true"><i></i></div>
             </section>
             <section class="gate-scene gate-enter">
-                <p class="gate-kicker">ABOUT:BLANK</p>
                 <h2>This site works on about:blank.</h2>
                 <p>Click continue to enter.</p>
                 <button type="button" id="open-blank">Continue</button>
@@ -131,25 +112,23 @@ html.needs-blank #axiom-bar,html.needs-blank #calculator,html.needs-blank #works
                 const url = new URL(location.href);
                 url.searchParams.set('ab', '1');
                 const src = url.href.replace(/&/g, '&').replace(/"/g, '%22');
-                const shell = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title><style>'
+                const shell = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>about:blank</title>'
+                    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plaster&display=swap">'
+                    + '<style>'
                     + 'html,body{margin:0;height:100%;overflow:hidden;background:#110818}'
                     + 'iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#110818}'
-                    + '#veil{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#110818;transition:opacity .85s cubic-bezier(.4,0,.2,1)}'
+                    + '#veil{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#110818;transition:opacity .7s ease}'
                     + '#veil.gone{opacity:0;pointer-events:none}'
-                    + 'svg{width:min(640px,78vw);height:auto;display:block}'
-                    + '.ghost{fill:none;stroke:#3a2758;stroke-width:2.2;stroke-linecap:round}'
-                    + '.origin{fill:none;stroke:#c4b5fd;stroke-width:1.4;stroke-linecap:round}'
-                    + '.comet{fill:none;stroke:#f4ecff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:10 90;animation:loop 1.8s linear infinite}'
-                    + '@keyframes loop{to{stroke-dashoffset:-100}}'
-                    + '</style></head><body><div id="veil"><svg viewBox="0 0 240 140" aria-hidden="true">'
-                    + '<path pathLength="100" class="ghost" d="M120 70C120 70 98 24 58 24C16 24 16 116 58 116C98 116 120 70 120 70C120 70 142 24 182 24C224 24 224 116 182 116C142 116 120 70 120 70"/>'
-                    + '<path pathLength="100" class="comet" d="M120 70C120 70 98 24 58 24C16 24 16 116 58 116C98 116 120 70 120 70C120 70 142 24 182 24C224 24 224 116 182 116C142 116 120 70 120 70"/>'
-                    + '<path class="origin" d="M120 61v18M111 70h18"/>'
-                    + '</svg></div><iframe name="axiom-blank" allow="fullscreen" allowfullscreen src="' + src + '"></iframe>'
+                    + '.ident{position:relative;display:inline-block;padding:0 8px}'
+                    + '.word{font:400 clamp(92px,18vw,180px)/.85 Plaster,serif;color:#f4ecff}'
+                    + '.play{position:absolute;left:0;top:-4%;width:2px;height:108%;background:#fff;animation:scan 1.25s cubic-bezier(.7,0,.3,1) infinite}'
+                    + '@keyframes scan{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}'
+                    + '</style></head><body><div id="veil"><div class="ident"><div class="word">Axiom</div><i class="play"></i></div></div>'
+                    + '<iframe name="axiom-blank" allow="fullscreen" allowfullscreen src="' + src + '"></iframe>'
                     + '<script>var v=document.getElementById("veil"),f=document.querySelector("iframe"),t0=Date.now(),done=false;'
-                    + 'if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.querySelector(".comet").style.animation="none"}'
+                    + 'if(matchMedia("(prefers-reduced-motion: reduce)").matches){var p=v.querySelector(".play");if(p)p.style.animation="none"}'
                     + 'function go(){if(done)return;done=true;var hold=Math.max(0,2000-(Date.now()-t0));'
-                    + 'setTimeout(function(){v.classList.add("gone");setTimeout(function(){v.remove()},900)},hold)}'
+                    + 'setTimeout(function(){v.classList.add("gone");setTimeout(function(){v.remove()},760)},hold)}'
                     + 'f.addEventListener("load",go);setTimeout(go,8000);' + '<' + '/script></body></html>';
                 tab.document.open();
                 tab.document.write(shell);
