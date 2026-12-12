@@ -1,15 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="eclipse">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>endgame.</title>
+<link rel="stylesheet" href="themes.css">
 <style>
-:root{
-  --ink:#f6f3ea;--muted:#b7c4b8;--line:rgba(255,255,255,.12);--paper:#0c1210;--panel:rgba(255,255,255,.04);
-  --accent:#d6ee8a;--accent-ink:#172016;--danger:#e7b2a8;
-  --serif:Georgia,"Iowan Old Style",serif;--sans:"Avenir Next","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;
-}
+@font-face{font-family:Jakarta;src:url("/fonts/jakarta.woff2") format("woff2");font-weight:200 800;font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink)}
 body{font:16px/1.55 var(--sans);overflow:hidden}
@@ -17,10 +14,10 @@ button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
 #main{height:100dvh;display:flex;flex-direction:column;padding:0 28px 18px;background:
   radial-gradient(900px 420px at 78% -8%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 62%),
-  radial-gradient(700px 380px at 0% 100%,rgba(70,120,96,.18),transparent 55%),
+  radial-gradient(700px 380px at 0% 100%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 55%),
   var(--paper)}
-.mast{height:64px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line);flex:none}
-.brand{font:normal 28px/1 var(--serif);letter-spacing:-.05em}
+.mast{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}
+.brand{font:750 25px/1 var(--sans);letter-spacing:-.06em;margin-right:14px}
 .edition,.rail-label,.thread-top,.composer-label,.model-wrap label,#connection,#quota-display{font:10px/1.4 var(--mono);letter-spacing:.16em;color:var(--muted)}
 .mast-right{display:flex;align-items:center;gap:8px}
 #quota-display,#connection{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:999px;padding:7px 11px}
@@ -46,7 +43,7 @@ button{cursor:pointer}
 .empty-state{min-height:100%;display:flex;flex-direction:column;justify-content:center;animation:rise .9s cubic-bezier(.16,1,.3,1) both}
 .empty-state .index{display:flex;align-items:center;gap:12px}
 .empty-state .index:before{content:"";width:36px;height:1px;background:var(--accent)}
-.ai .empty-state h2{font:normal clamp(56px,7vw,96px)/.98 var(--serif);letter-spacing:-.055em;margin:14px 0}
+.ai .empty-state h2{font:700 clamp(44px,5vw,76px)/1.12 var(--sans);letter-spacing:-.055em;margin:14px 0}
 .ai .empty-state p{max-width:460px;color:var(--muted);margin:0;font-size:16px;line-height:1.55}
 .suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .ai .suggestions button{border:1px solid var(--line);padding:11px 14px;border-radius:999px;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.03)}
@@ -71,10 +68,10 @@ button{cursor:pointer}
 @keyframes pulse{to{opacity:.2}}
 #composer{margin-top:4px;border:1px solid var(--line);border-radius:28px;padding:14px 16px 10px;background:rgba(0,0,0,.28);box-shadow:0 18px 50px rgba(0,0,0,.22);transition:border-color .4s,box-shadow .5s,transform .5s cubic-bezier(.16,1,.3,1)}
 #composer:focus-within{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 22px 60px rgba(0,0,0,.32),0 0 0 6px color-mix(in srgb,var(--accent) 12%,transparent);transform:translateY(-2px)}
-textarea{width:100%;border:0;resize:none;background:transparent;outline:none;min-height:52px;max-height:160px;font:18px/1.5 var(--serif);padding:6px 0}
+textarea{width:100%;border:0;resize:none;background:transparent;outline:none;min-height:52px;max-height:160px;font:16px/1.5 var(--sans);padding:6px 0}
 .controls{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:8px}
 .model-wrap{flex:1;min-width:0;position:relative}
-.model-wrap select{width:100%;background:transparent;padding:6px 22px 6px 0;appearance:none}
+.model-wrap select{width:100%;text-overflow:ellipsis;background:transparent;padding:6px 22px 6px 0;appearance:none}
 .model-wrap>.ui-icon{position:absolute;right:0;bottom:6px;width:15px;height:15px;pointer-events:none;color:var(--muted)}
 #arena{display:flex;align-items:center;gap:6px;color:var(--muted);padding:8px 12px;border-radius:999px}
 #arena[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink)}
@@ -84,28 +81,63 @@ textarea{width:100%;border:0;resize:none;background:transparent;outline:none;min
 .composer-foot{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
 .composer-foot small{font:10px var(--mono);color:var(--muted);letter-spacing:.06em}
 .ui-icon{width:18px;height:18px;flex:none}
-#access-dialog{width:min(460px,calc(100% - 28px));border:1px solid var(--line);border-radius:28px;background:#121a16;color:var(--ink);padding:32px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+#access-dialog{width:min(460px,calc(100% - 28px));border:1px solid var(--line);border-radius:28px;background:var(--panel);color:var(--ink);padding:32px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
 #access-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(10px)}
-#access-dialog h2{font:normal 72px/1 var(--serif);letter-spacing:-.05em;margin:8px 0}
+#access-dialog h2{font:700 48px/1 var(--sans);letter-spacing:-.05em;letter-spacing:-.05em;margin:8px 0}
 #access-dialog p{color:var(--muted);line-height:1.55}
-#access-input{width:100%;margin:8px 0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:12px 0;font:20px var(--serif);outline:none}
+#access-input{width:100%;margin:8px 0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:12px 0;font:18px var(--sans);outline:none}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px}
 .dialog-actions button{border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:transparent}
 .dialog-actions button:last-child{background:var(--accent);color:var(--accent-ink);border:0;display:inline-flex;gap:8px;align-items:center}
-@media(max-width:740px){
-  #main{padding:0 12px 10px}
+.ai select option, .ai select optgroup{background:var(--panel)}
+#thread-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.thread-top span:last-child{flex:none}
+.ai aside{min-width:0}
+#history:empty{display:none}
+.rail-bottom{margin-top:auto}
+.ai button:focus-visible,.ai select:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:840px){
+  #main{padding:0 14px 12px}
   .workspace.ai{display:flex;flex-direction:column}
-  .ai aside{flex-direction:row;max-height:64px;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 0}
+  .mast{height:54px}
+  .ai aside{flex-direction:row;align-items:center;min-height:54px;overflow:auto;border:0;padding:7px 0;gap:6px}
+  .ai aside .rail-label,.edition,.thread-top span:last-child,.composer-foot small:last-child{display:none}
+  .rail-bottom{display:flex;order:-1;border:0;margin:0;padding:0}
+  #history{flex:1;flex-direction:row;min-width:0}
+  #newchat,.rail-bottom button{display:flex;align-items:center;white-space:nowrap;font-size:13px;padding:9px 12px;gap:10px}
+  .rail-bottom button{background:var(--accent);color:var(--accent-ink)}
+  .history-row{flex:none;max-width:180px}
+  .session-name{min-width:0;padding:6px}
   .ai article{padding:0;width:100%}
+  .thread-top{padding:10px 0}
   .bubble.user{max-width:92%}
-  .brand{font-size:24px}
-  .remove-session{opacity:1}
+  .brand{font-size:21px}
+  .remove-session,.message-actions{opacity:1}
+  .mast-right{gap:4px}
+  #connection,#quota-display{font-size:9px;padding:6px;letter-spacing:.04em}
+  .ai .empty-state h2{font-size:36px}
+  .ai .empty-state p{font-size:14px}
+  .suggestions{margin-top:18px}
+  .ai .suggestions button{font-size:13px;padding:8px 13px}
+  #composer{padding:10px 12px;border-radius:20px}
+  #arena{font-size:13px;padding:8px}
+  .controls{gap:4px}
+  .model-wrap select{font-size:14px}
+  .composer-foot small{line-height:1.45}
+  #access-dialog{padding:22px}
+}
+@media(max-height:500px){
+  .mast,.thread-top,.composer-label,.model-wrap label,.composer-foot{display:none}
+  .ai aside{min-height:44px;padding:2px 0}
+  textarea{min-height:0;height:36px}
+  .controls{padding-top:4px}
+  #main{padding-bottom:6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main id="main" class="visible"><header class="mast"><div class="signature"><span class="brand">endgame.</span><span class="edition">INTELLIGENCE / 001</span></div><div class="mast-right"><button type="button" id="quota-display" title="Refresh provider usage" aria-label="Refresh provider usage">QUOTA · —</button><span id="connection" role="status">○ OFFLINE</span></div></header><section class="workspace ai"><aside><div class="rail-label">01 / ARCHIVE</div><button id="newchat"><span>New session</span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="rail-label archive-label">YOUR SESSIONS</div><div id="history"></div><div class="rail-bottom"><button id="settings"><span>Access</span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg></button><div class="edition">PERSONAL EDITION</div></div></aside><article><div class="thread-top"><span id="thread-title">UNTITLED SESSION</span><span>PRIVATE / LOCAL ARCHIVE</span></div><div id="messages" role="log" aria-live="polite"><h2 id="heading" tabindex="-1">Begin anywhere.</h2></div><form id="composer"><label for="prompt" class="composer-label">INPUT / 01</label><textarea id="prompt" placeholder="What are you thinking?" required maxlength="12000" rows="2"></textarea><div class="controls"><div class="model-wrap"><label for="model">ENGINE</label><select id="model"><option value="auto">Auto · Connect to load models</option></select><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div><button type="button" id="arena" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/></svg><span>Dual</span></button><button id="send" aria-label="Send message"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-foot"><small id="status">Connect to begin</small><small>ENTER TO SEND · SHIFT + ENTER FOR NEW LINE</small></div></form></article></section><dialog id="access-dialog"><form id="access-form"><div class="rail-label">PRIVATE / ACCESS</div><h2>Unlock.</h2><p>Enter the private password you set in Vercel. Your provider keys stay on the server.</p><label for="access-input">Access password</label><input id="access-input" type="password" autocomplete="current-password" required><div class="dialog-actions"><button type="button" id="close-access">Cancel</button><button type="submit">Connect <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></form></dialog></main>
+<main id="main" class="visible"><header class="mast"><div class="signature"><span class="brand">endgame.</span><span class="edition">INTELLIGENCE</span></div><div class="mast-right"><button type="button" id="quota-display" title="Refresh provider usage" aria-label="Refresh provider usage">QUOTA · —</button><span id="connection" role="status">○ OFFLINE</span></div></header><section class="workspace ai"><aside><div class="rail-label">ARCHIVE</div><button id="newchat"><span>New session</span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="rail-label archive-label">YOUR SESSIONS</div><div id="history"></div><div class="rail-bottom"><button id="settings"><span>Access</span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg></button><div class="edition">PERSONAL EDITION</div></div></aside><article><div class="thread-top"><span id="thread-title">UNTITLED SESSION</span><span>PRIVATE / LOCAL ARCHIVE</span></div><div id="messages" role="log" aria-live="polite"><h2 id="heading" tabindex="-1">Begin anywhere.</h2></div><form id="composer"><label for="prompt" class="composer-label">MESSAGE</label><textarea id="prompt" placeholder="What are you thinking?" required maxlength="12000" rows="2"></textarea><div class="controls"><div class="model-wrap"><label for="model">ENGINE</label><select id="model"><option value="auto">Auto</option></select><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div><button type="button" id="arena" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/></svg><span>Dual</span></button><button id="send" aria-label="Send message"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><div class="composer-foot"><small id="status">Connect to begin</small><small>ENTER TO SEND · SHIFT + ENTER FOR NEW LINE</small></div></form></article></section><dialog id="access-dialog"><form id="access-form"><div class="rail-label">PRIVATE / ACCESS</div><h2>Unlock.</h2><p>Enter the private password you set in Vercel. Your provider keys stay on the server.</p><label for="access-input">Access password</label><input id="access-input" type="password" autocomplete="current-password" required><div class="dialog-actions"><button type="button" id="close-access">Cancel</button><button type="submit">Connect <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></form></dialog></main>
 <script src="chat.js" defer></script>
 </body>
 </html>
