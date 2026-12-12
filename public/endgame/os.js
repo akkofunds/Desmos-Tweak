@@ -39,131 +39,116 @@
     return s;
   };
 
+  const assetRoot = (document.currentScript?.src || '').includes('endgame-preview') ? '/endgame-preview/' : '/endgame/';
   const desktop = el('section');
   desktop.id = 'eg-desktop';
   desktop.hidden = true;
   desktop.setAttribute('aria-label', 'Endgame desktop');
   ws.append(desktop);
 
-  const top = el('div', 'eg-top');
-  const brand = el('strong', '', 'endgame.');
-  const clock = el('span');
-  top.append(brand, clock);
-  desktop.append(top);
-  const tick = () => {
-    clock.textContent = new Date().toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const paths = {
+    Chat: 'M21 11.5a9 9 0 0 1-9 9c-1.5 0-2.9-.3-4.1-1L3 21l1.5-4.8a9 9 0 1 1 16.5-4.7ZM8 10h8m-8 4h5',
+    Notes: 'M20 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M17 4l3 3m-11 8 1-4 8-8a2.12 2.12 0 0 1 3 3l-8 8Z',
+    Games: 'M8 6h8c3 0 4 1 5 5l1 5c.6 3.5-2 4.8-4.1 2.7L15 16H9l-2.9 2.7C4 20.8 1.4 19.5 2 16l1-5c1-4 2-5 5-5ZM8 9v4m-2-2h4m5 1h.1M18 10h.1',
+    Intelligence: 'M10 4c.9 6 2 7.1 8 8-6 .9-7.1 2-8 8-.9-6-2-7.1-8-8 6-.9 7.1-2 8-8Zm9-2v6m-3-3h6m-3 12v4m-2-2h4',
+    Settings: 'm10 2-.4 2a8 8 0 0 0-3 1.7L4.7 5 2.5 8.6 4 10v4l-1.5 1.4L4.7 19l1.9-.7a8 8 0 0 0 3 1.7l.4 2h4l.4-2a8 8 0 0 0 3-1.7l1.9.7 2.2-3.6L20 14v-4l1.5-1.4L19.3 5l-1.9.7a8 8 0 0 0-3-1.7L14 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+    Calculator: 'M7 2h10q3 0 3 3v14q0 3-3 3H7q-3 0-3-3V5q0-3 3-3ZM8 7h8m-8 5h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1',
+    Home: 'M3 10l9-8 9 8v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z',
+    Apps: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+    arrow: 'M5 19 19 5M6 5h13v13',
+    back: 'M19 12H5m6-6-6 6 6 6',
+    hide: 'M15 6l-6 6 6 6',
+    show: 'M9 6l6 6-6 6'
   };
-  tick();
-  setInterval(tick, 15000);
-
-  const hero = el('div', 'eg-hero');
-  const heroTitle = el('h1');
-  for (const [i, ch] of [...'endgame.'].entries()) {
-    const letter = el('span', 'eg-ch', ch);
-    letter.style.setProperty('--i', i);
-    heroTitle.append(letter);
+  function tool(label, path, action, cls = '') {
+    const button = btn('', action);
+    button.className = cls;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.append(icon(path));
+    return button;
   }
-  hero.append(el('p', 'eg-kicker', 'PERSONAL OPERATING ENVIRONMENT'), heroTitle, el('p', 'eg-sub', 'ONE DESK  ·  ONE ROOM'));
-  desktop.append(hero);
-  const tiles = el('div', 'eg-tiles');
-  desktop.append(tiles);
 
-  const assetRoot = (document.currentScript?.src || '').includes('endgame-preview') ? '/endgame-preview/' : '/endgame/';
+  const calculator = () => window.__axiomSetWorkspace?.(false);
+  const switchApps = () => window.__axiomOverlayKey?.('K');
+  const home = el('div', 'eg-home');
+  const top = el('header', 'eg-top');
+  const brand = el('div', 'eg-brand');
+  const mark = el('img');
+  mark.src = '/ui/mark.svg';
+  mark.alt = '';
+  brand.append(mark, 'Axiom');
+  const clock = el('time');
+  function tick() {
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = now.toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+    clock.title = now.toLocaleDateString(undefined, {dateStyle: 'full'});
+  }
+  const back = tool('Back to calculator', paths.back, calculator, 'eg-back');
+  back.append(el('span', '', 'Calculator'));
+  top.append(brand, clock, tool('Settings', paths.Settings, () => open('Settings', settings), 'eg-gear'), back);
+  const hero = el('section', 'eg-hero');
+  const title = el('h1', '', 'endgame');
+  title.append(el('span', '', '.'));
+  const tiles = el('nav', 'eg-tiles');
+  tiles.setAttribute('aria-label', 'Launch an app');
+  hero.append(title, tiles);
+  const shortcuts = tool('Switch apps (K)', paths.Apps, switchApps, 'eg-shortcuts');
+  shortcuts.append('Switch apps', el('kbd', '', 'K'));
+  home.append(top, hero, shortcuts);
   const dock = el('nav', 'eg-dock');
   dock.setAttribute('aria-label', 'Applications');
-  desktop.append(dock);
-
   const stage = el('section', 'eg-stage');
   stage.hidden = true;
   const stageBody = el('div', 'eg-content');
-  stage.append(stageBody);
-  desktop.append(stage);
-  stage.append(frame);
+  stage.append(stageBody, frame);
+  desktop.append(home, dock, stage);
 
-  let booted = false;
-  function showDesktop() {
-    ws.classList.add('eg-desktop-ready');
-    desktop.hidden = false;
-    ws.classList.remove('eg-ai-open');
-    if (!booted) {
-      booted = true;
-      const boot = el('div', 'eg-boot');
-      const lock = el('div');
-      lock.append(el('strong', '', 'endgame.'), el('span', '', 'OPENING THE DESK'));
-      boot.append(lock);
-      desktop.append(boot);
-      setTimeout(() => boot.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200);
-    }
-  }
-  ws.addEventListener('endgame-open', showDesktop);
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduced.matches ? 0 : ms));
   let active = null;
-  let busy = false;
   const built = new Set();
-  function syncDock() {
-    for (const b of dock.querySelectorAll('button')) b.classList.toggle('on', b.dataset.app === active);
+  function syncTheme() {
+    if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme = desktop.dataset.theme;
   }
-  function reveal(name, build) {
-    const ai = name === 'Intelligence';
-    stage.classList.toggle('eg-ai', ai);
-    frame.removeAttribute('hidden');
-    frame.style.display = ai ? 'block' : 'none';
+  frame.addEventListener('load', syncTheme);
+  ws.addEventListener('endgame-open', () => {
+    tick();
+    desktop.hidden = false;
+  });
+  setInterval(() => { if (ws.classList.contains('eg-on')) tick(); }, 15000);
+
+  function open(name, build) {
+    const previous = active;
+    active = name === active ? null : name;
+    for (const b of dock.querySelectorAll('[data-app]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.app === active));
+    }
+    desktop.classList.toggle('eg-app-open', !!active);
+    home.inert = !!active;
+    stage.hidden = !active;
+    if (!active) {
+      const last = home.querySelector('[data-app="' + previous + '"]') || home.querySelector('.eg-gear');
+      last.focus({ preventScroll: true });
+      return;
+    }
+    const ai = active === 'Intelligence';
+    stage.setAttribute('aria-label', active);
+    frame.hidden = !ai;
+    stageBody.hidden = ai;
     if (ai) {
-      const src = assetRoot + 'intelligence.html?v=2';
-      if (frame.getAttribute('src') !== src) frame.src = src;
-      return;
-    }
-    if (!built.has(name)) {
-      const node = el('div', 'eg-mount eg-win-' + name.toLowerCase());
-      node.dataset.app = name;
-      stageBody.append(node);
-      built.add(name);
-      try { build(node); } catch (e) { node.append(el('p', '', 'Application unavailable: ' + e.message)); }
-    }
-    for (const child of stageBody.children) {
-      const on = child.dataset.app === name;
-      child.hidden = !on;
-      if (on) {
-        child.classList.remove('eg-enter');
-        void child.offsetWidth;
-        child.classList.add('eg-enter');
-      }
-    }
-  }
-  async function shut() {
-    stage.classList.remove('eg-in');
-    desktop.classList.remove('eg-app-open');
-    await wait(620);
-    stage.hidden = true;
-  }
-  async function open(name, build) {
-    if (busy) return;
-    if (active === name) {
-      busy = true;
-      active = null;
-      syncDock();
-      await shut();
-      busy = false;
-      return;
-    }
-    busy = true;
-    const was = active;
-    active = name;
-    syncDock();
-    if (!was) {
-      stage.hidden = false;
-      desktop.classList.add('eg-app-open');
-      reveal(name, build);
-      requestAnimationFrame(() => stage.classList.add('eg-in'));
+      if (!frame.hasAttribute('src')) frame.src = assetRoot + 'intelligence.html?v=3';
     } else {
-      stage.classList.add('eg-swap');
-      await wait(240);
-      reveal(name, build);
-      stage.classList.remove('eg-swap');
+      if (!built.has(name)) {
+        const node = el('div', 'eg-mount eg-win-' + name.toLowerCase());
+        node.dataset.app = name;
+        stageBody.append(node);
+        built.add(name);
+        try { build(node); } catch (e) { node.append(el('p', '', 'Application unavailable: ' + e.message)); }
+      }
+      for (const child of stageBody.children) child.hidden = child.dataset.app !== name;
     }
-    busy = false;
+    stage.tabIndex = -1;
+    stage.focus({ preventScroll: true });
   }
 
   function egMqtt(url) {
@@ -278,6 +263,7 @@
   function chat(b) {
     b.classList.add('eg-v2');
     const status = el('p', 'eg-muted', '');
+    status.setAttribute('role', 'status');
     const root = el('div', 'eg-v2');
     b.append(root);
     const notice = 'Public server messages are public. DMs are encrypted for the people in them and, when enabled, the administrator. Deleted messages may be kept for moderation. This is an experimental public relay, not a confidential service.';
@@ -744,7 +730,15 @@
       titles.append(titleEl, subEl);
       membersBtn = btn('People', () => peopleCol.classList.toggle('show'));
       membersBtn.className = 'eg-iconbtn';
-      head.append(titles, membersBtn);
+      const menu = tool('Channels', 'M4 6h16M4 12h16M4 18h16', () => nav.classList.toggle('show'), 'eg-channels');
+      head.append(menu, titles, membersBtn);
+      nav.addEventListener('click', event => { if (event.target.closest('button')) nav.classList.remove('show'); });
+      thread.addEventListener('click', event => {
+        if (!menu.contains(event.target)) nav.classList.remove('show');
+        if (!membersBtn.contains(event.target)) peopleCol.classList.remove('show');
+      });
+      const closeNav = tool('Close channels', 'M6 6l12 12M6 18 18 6', () => nav.classList.remove('show'), 'eg-channels');
+      nav.firstChild.append(closeNav);
       pinEl = el('div');
       log = el('div', 'eg-log');
       log.setAttribute('role', 'log');
@@ -780,7 +774,9 @@
       compose.append(form, footline);
       thread.append(head, pinEl, log, slash, compose);
       const peopleCol = el('aside', 'eg-people');
-      peopleCol.append(el('header', '', 'Here'));
+      const peopleHead = el('header', '', 'Here');
+      peopleHead.append(tool('Close people', 'M6 6l12 12M6 18 18 6', () => peopleCol.classList.remove('show'), 'eg-close-people'));
+      peopleCol.append(peopleHead);
       peopleBox = el('div', 'eg-scroll');
       peopleCol.append(peopleBox);
       roomEl.append(servers, nav, thread, peopleCol);
@@ -908,21 +904,38 @@
 
     function join() {
       const savedName = (read('mqtt-identity', {})?.name || '').trim();
-      if (savedName) { save('chat-joined', true); start(savedName); return; }
+      if (savedName) {
+        save('chat-joined', true);
+        const gate = el('div', 'eg-gate');
+        async function reconnect() {
+          retry.hidden = true;
+          await start(savedName);
+          retry.hidden = false;
+        }
+        const retry = btn('Try again', reconnect);
+        retry.className = 'eg-primary';
+        gate.append(el('h2', '', 'Chat'), status, retry);
+        root.append(gate);
+        reconnect();
+        return;
+      }
       const name = el('input');
       const agree = el('input');
       name.placeholder = 'Display name';
+      name.setAttribute('aria-label', 'Display name');
       name.maxLength = 32;
       name.value = savedName;
       agree.type = 'checkbox';
       const label = el('label');
       label.append(agree, document.createTextNode(' I understand and agree.'));
       const gate = el('div', 'eg-gate');
-      gate.append(el('p', 'eg-kicker', 'ENDGAME  ·  ONE SERVER'), el('h2', '', 'Come in.'), el('p', '', notice), name, label, status);
-      const go = btn('Join # general', () => {
+      gate.append(el('h2', '', 'Join chat'), el('p', '', notice), name, label, status);
+      const go = btn('Join #general', async () => {
         if (!agree.checked || !name.value.trim()) { say('Choose a name and accept the notice.'); return; }
         save('chat-joined', true);
-        start(name.value.trim());
+        go.disabled = true;
+        await start(name.value.trim());
+        go.disabled = false;
       });
       go.className = 'eg-primary';
       gate.append(go);
@@ -933,44 +946,70 @@
   }
 
   function notes(b) {
-    const t = el('textarea');
-    t.value = read('notes', '');
-    t.placeholder = 'Write. It stays on this browser.';
-    t.oninput = () => save('notes', t.value);
-    b.append(el('p', 'eg-kicker', 'DESK NOTES'), el('h2', '', 'A quiet page.'), t);
+    const title = el('h2', '', 'Notes');
+    const header = el('header', 'eg-notes-head');
+    const count = el('span', 'eg-muted');
+    const status = el('span', 'eg-muted');
+    const text = el('textarea');
+    text.value = read('notes', '');
+    text.placeholder = 'Start writing…';
+    text.setAttribute('aria-label', 'Notes');
+    const updateCount = () => {
+      const words = text.value.match(/\S+/g)?.length || 0;
+      count.textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
+    };
+    status.setAttribute('role', 'status');
+    status.textContent = 'Local to this browser';
+    text.oninput = () => {
+      status.textContent = save('notes', text.value) ? 'Saved on this browser' : 'Couldn’t save changes';
+      updateCount();
+    };
+    updateCount();
+    header.append(title, count);
+    const page = el('div', 'eg-page');
+    page.append(header, text, status);
+    b.append(page);
   }
 
-  const themes = {
-    forest: 'radial-gradient(900px 520px at 78% 18%,rgba(214,238,138,.16),transparent 60%),linear-gradient(160deg,#1c2822,#121a16 48%,#0c1210)',
-    midnight: 'radial-gradient(800px 480px at 70% 20%,rgba(120,150,210,.22),transparent 60%),linear-gradient(160deg,#1a2233,#0e1218 55%,#090c12)',
-    sand: 'radial-gradient(800px 480px at 72% 16%,rgba(240,194,122,.2),transparent 58%),linear-gradient(160deg,#3a2e24,#1a140f 60%,#100d0a)'
-  };
-  function applyTheme() {
-    const name = themes[read('theme', 'forest')] ? read('theme', 'forest') : 'forest';
-    desktop.dataset.theme = name;
-    desktop.style.background = themes[name];
-  }
-  applyTheme();
+  const themes = ['eclipse', 'forest', 'midnight', 'sand'];
+  const savedTheme = read('theme', 'eclipse');
+  desktop.dataset.theme = themes.includes(savedTheme) ? savedTheme : 'eclipse';
   function settings(b) {
-    const select = el('select');
-    for (const k of Object.keys(themes)) {
-      const o = el('option', '', k);
-      o.value = k;
-      select.append(o);
+    const page = el('div', 'eg-page');
+    const options = el('div', 'eg-themes');
+    const status = el('p', 'eg-muted', 'Your choice is saved on this browser.');
+    status.setAttribute('role', 'status');
+    for (const key of themes) {
+      const option = btn('', () => {
+        desktop.dataset.theme = key;
+        syncTheme();
+        for (const item of options.children) item.setAttribute('aria-pressed', String(option === item));
+        status.textContent = save('theme', key) ? 'Saved on this browser.' : 'Applied for this session only.';
+      });
+      option.dataset.theme = key;
+      option.setAttribute('aria-pressed', String(desktop.dataset.theme === key));
+      option.append(el('i'), el('b', '', key), icon('M5 12l5 5L20 7'));
+      options.append(option);
     }
-    select.value = desktop.dataset.theme;
-    select.onchange = () => { if (save('theme', select.value)) applyTheme(); };
-    b.append(el('p', 'eg-kicker', 'DESK'), el('h2', '', 'Wallpaper.'), el('p', '', 'The room, the notes, and Intelligence use this same light.'), select, el('p', 'eg-muted', 'Saved on this browser. Intelligence still uses its own access password.'));
+    const keys = el('div', 'eg-key-list');
+    for (const [key, action] of [['`', 'Switch between Endgame and calculator'], ['K', 'Switch apps'], ['Esc', 'Dismiss the app switcher']]) {
+      const row = el('div');
+      row.append(action, el('kbd', '', key));
+      keys.append(row);
+    }
+    page.append(el('h2', '', 'Settings'), el('h3', '', 'Appearance'), options, status, el('h3', '', 'Keyboard shortcuts'), keys);
+    b.append(page);
   }
+
   let leaveGn = null;
   function games(b) {
     const lib = el('div', 'eg-games');
     const head = el('div', 'eg-games-head');
-    head.append(el('p', 'eg-kicker', 'PLAY'), el('h2', '', 'Games.'));
+    head.append(el('h2', '', 'Games'));
     const grid = el('div', 'eg-launchers');
     const card = btn('', openGn);
     card.className = 'eg-launcher';
-    card.append(el('b', '', 'gn-math'), el('span', '', 'ZONES'));
+    card.append(appIcon('Games'), el('b', '', 'gn-math'), el('span', '', 'Open library'), icon(paths.arrow));
     grid.append(card);
     lib.append(head, grid);
     const stage = el('div', 'eg-gn-stage');
@@ -989,78 +1028,124 @@
     }
   }
 
+  // Each app uses the same family of nested outlines with its own rotation and scale.
+  function appIcon(name) {
+    const glyph = el('div', 'eg-glyph');
+    const styles = {
+      Chat: [50, 0, 1, .96],
+      Notes: [14, -1.8, .94, .74],
+      Games: [25, 1.6, .76, .85],
+      Intelligence: [50, -4.5, .62, 1]
+    };
+    const [corner, rotation, ratio, size] = styles[name];
+    const rings = el('div', 'eg-rings');
+    rings.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 25; i++) {
+      const ring = el('i');
+      const scale = .4 + i * (size - .4) / 24;
+      ring.style.borderRadius = corner + '%';
+      ring.style.transform = 'rotate(' + (rotation * i) + 'deg) scale(' + scale + ', ' + (scale * ratio) + ')';
+      rings.append(ring);
+    }
+    glyph.append(rings, icon(paths[name]));
+    return glyph;
+  }
+
   const apps = [
-    ['Chat', 'M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z', () => open('Chat', chat), 'The only room'],
-    ['Notes', 'M6 3h9l3 3v15H6zM9 13h6M9 17h4', () => open('Notes', notes), 'On this browser'],
-    ['Games', 'M8 5v14l11-7z', () => {
+    ['Chat', () => open('Chat', chat), 'Group chat & DMs'],
+    ['Notes', () => open('Notes', notes), 'Local scratchpad'],
+    ['Games', () => {
       if (active === 'Games' && stageBody.querySelector('.eg-gn-stage:not([hidden])') && leaveGn) {
         leaveGn();
         return;
       }
       open('Games', games);
-    }, 'gn-math'],
-    ['Intelligence', 'M12 3l1.6 5.2L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.8z', () => open('Intelligence'), 'Private models'],
-    ['Settings', 'M4 7h16M4 12h10M4 17h16', () => open('Settings', settings), 'Wallpaper']
+    }, 'Game library'],
+    ['Intelligence', () => open('Intelligence'), 'AI workspace'],
+    ['Settings', () => open('Settings', settings), 'Appearance & shortcuts']
   ];
-  for (const [name, path, action, blurb] of apps) {
-    const tile = btn('', action);
-    tile.append(el('b', '', name), el('span', '', blurb));
-    if (name !== 'Settings') tiles.append(tile);
-    const b = btn('', action);
-    b.dataset.app = name;
-    b.append(icon(path), el('span', '', name));
-    dock.append(b);
-  }
-  const overlayKey = btn('', () => window.__axiomOverlayKey?.('K'));
-  overlayKey.className = 'eg-key';
-  overlayKey.title = 'App overlay (K)';
-  overlayKey.append(el('b', '', 'K'), el('span', '', 'Apps'));
-  dock.append(overlayKey);
-  const hideDock = btn('', () => desktop.classList.add('eg-dock-away'));
-  hideDock.className = 'eg-dock-hide';
-  hideDock.title = 'Hide the dock';
-  hideDock.setAttribute('aria-label', 'Hide the dock');
-  hideDock.append(icon('M15 6l-6 6 6 6'));
-  dock.append(hideDock);
-  const showDock = btn('', () => desktop.classList.remove('eg-dock-away'));
-  showDock.className = 'eg-dock-show';
-  showDock.title = 'Show the dock';
-  showDock.setAttribute('aria-label', 'Show the dock');
-  showDock.append(icon('M9 6l6 6-6 6'));
+  const hideDock = tool('Hide dock', paths.hide, () => {
+    desktop.classList.add('eg-dock-away');
+    showDock.focus();
+  }, 'eg-dock-hide');
+  const showDock = tool('Show dock', paths.show, () => {
+    desktop.classList.remove('eg-dock-away');
+    hideDock.focus();
+  }, 'eg-dock-show');
   desktop.append(showDock);
+  dock.append(hideDock, tool('Home', paths.Home, () => open(null), 'eg-to-home'));
+  for (const [name, action, blurb] of apps) {
+    if (name !== 'Settings') {
+      const tile = btn('', action);
+      tile.dataset.app = name;
+      const label = el('div');
+      label.append(el('b', '', name), el('span', '', blurb));
+      tile.append(appIcon(name), label, icon(paths.arrow));
+      tiles.append(tile);
+    }
+    const button = tool(name, paths[name], action);
+    button.dataset.app = name;
+    button.append(el('span', '', name));
+    dock.append(button);
+  }
+  dock.append(tool('Switch apps (K)', paths.Apps, switchApps, 'eg-key'),
+    tool('Back to calculator', paths.Calculator, calculator));
 
-  const host = document.createElement('div');
+  // The switcher can move into a fullscreen app, so keep its styles self-contained.
+  const host = el('div');
   const shadow = host.attachShadow({ mode: 'open' });
-  const style = document.createElement('style');
-  style.textContent = ':host{all:initial}.root{position:fixed;inset:0;color:#f6f3ea;font-family:Georgia,"Iowan Old Style",serif}.scrim{position:absolute;inset:0;background:radial-gradient(900px 520px at 50% 42%,rgba(214,238,138,.18),transparent 62%),rgba(5,8,7,.84)}.bar{position:absolute;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:26px 34px;font:11px/1 system-ui,sans-serif;letter-spacing:.24em;color:#c5d0c6}.bar.bottom{bottom:0;justify-content:center;gap:22px}.bar b{color:#d6ee8a;font-weight:650;letter-spacing:.16em}.stage{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:88px 20px}.kicker{margin:0;font:12px/1 system-ui,sans-serif;letter-spacing:.38em;color:#d6ee8a}.stage h2{margin:0;font:normal clamp(46px,6vw,78px)/.92 Georgia,serif;letter-spacing:-.045em}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px;max-width:1120px}button{width:158px;min-height:188px;box-sizing:border-box;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(14,20,17,.92);color:#f6f3ea;padding:16px 16px 18px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;font:inherit}button.on{width:188px;min-height:220px;background:#d6ee8a;color:#142018;border-color:#d6ee8a}button i{font:11px/1 system-ui,sans-serif;letter-spacing:.18em;font-style:normal;opacity:.62}button strong{font:normal 28px/1.05 Georgia,serif;letter-spacing:-.03em}button em{font:12px/1.35 system-ui,sans-serif;font-style:normal;opacity:.78}';
-  const root = document.createElement('div');
-  root.className = 'root';
-  const scrim = document.createElement('div');
-  scrim.className = 'scrim';
-  const mast = document.createElement('div');
-  mast.className = 'bar';
-  mast.innerHTML = '<span>ENDGAME</span><span><b>K</b> CLOSE</span>';
-  const deck = document.createElement('div');
-  deck.className = 'stage';
-  const kicker = document.createElement('p');
-  kicker.className = 'kicker';
-  kicker.textContent = 'SWITCH';
-  const title = document.createElement('h2');
-  title.textContent = 'Where to.';
-  const list = document.createElement('div');
-  list.className = 'row';
-  const bottom = document.createElement('div');
-  bottom.className = 'bar bottom';
-  bottom.innerHTML = '<span><b>← →</b> MOVE</span><span><b>ENTER</b> OPEN</span><span><b>K</b> CLOSE</span>';
-  deck.append(kicker, title, list);
-  root.append(scrim, mast, deck, bottom);
+  const style = el('style');
+  style.textContent = `
+    :host { all: initial }
+    * { box-sizing: border-box }
+    .root {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      font: 500 14px/1.4 Jakarta, system-ui, sans-serif; color: #faf8ff;
+    }
+    .scrim { position: absolute; inset: 0; background: #080712ab; backdrop-filter: blur(16px) }
+    .deck {
+      position: relative; width: min(450px, 92vw); max-height: 92dvh; overflow: auto;
+      padding: 14px; background: #161420f5; border: 1px solid #fff2; border-radius: 24px;
+      box-shadow: 0 24px 80px #0008;
+    }
+    header, button { display: flex; align-items: center; gap: 14px; }
+    header { justify-content: space-between; padding: 4px 8px 14px 12px; font-size: 18px; font-weight: 700 }
+    svg { width: 22px; height: 22px; flex: none }
+    button {
+      background: none; color: inherit; width: 100%; border: 1px solid transparent; border-radius: 14px;
+      padding: 11px 14px; cursor: pointer; font: inherit; text-align: left;
+    }
+    header button { width: auto; padding: 6px; color: #dcd6f2 }
+    button:hover { background: #ffffff0f }
+    button.on { background: var(--highlight); color: #151121; font-weight: 700 }
+    button span { margin-left: auto; font-weight: 500; font-size: 12px; opacity: .8 }
+    footer { text-align: center; font-size: 12px; color: #c7c1d8; padding: 16px 6px 2px; word-spacing: 4px }
+    @media (max-width: 390px) { button span { display: none } }
+  `;
+  const root = el('div', 'root');
+  const scrim = el('div', 'scrim');
+  const deck = el('div', 'deck');
+  deck.setAttribute('role', 'dialog');
+  deck.setAttribute('aria-label', 'Switch apps');
+  deck.setAttribute('aria-modal', 'true');
+  const mast = el('header', '', 'Switch apps');
+  mast.append(tool('Close', 'M6 6l12 12M6 18 18 6', hideOverlay));
+  const list = el('div');
+  deck.append(mast, list, el('footer', '', '↑ ↓  Move　 ↵  Open　 Esc  Close'));
+  root.append(scrim, deck);
   shadow.append(style, root);
   let overlayOn = false;
   let overlayIndex = 0;
-  const choices = () => [
-    { name: 'Calculator', blurb: 'Back to the graph', run() { window.__axiomSetWorkspace?.(false); } },
-    ...apps.map(([name, , action, blurb]) => ({ name, blurb, run: action }))
+  let previousFocus;
+  const choices = [
+    ['Calculator', calculator, 'Back to the graph'],
+    ...apps
   ];
+  choices.forEach(([name, , blurb], i) => {
+    const item = btn('', () => { overlayIndex = i; chooseOverlay(); });
+    item.append(icon(paths[name]), name, el('span', '', blurb));
+    list.append(item);
+  });
   function showHost() {
     const s = host.style;
     s.setProperty('all', 'initial', 'important');
@@ -1106,7 +1191,7 @@
     if (!parent) return;
     const doc = parent.ownerDocument || document;
     if (host.ownerDocument !== doc) doc.adoptNode(host);
-    parent.appendChild(host);
+    if (host.parentNode !== parent) parent.appendChild(host);
     showHost();
   }
   function leaveFullscreen() {
@@ -1119,31 +1204,22 @@
     walk(document);
   }
   function paintOverlay() {
-    const items = choices();
-    list.replaceChildren();
-    items.forEach((choice, index) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      if (index === overlayIndex) card.className = 'on';
-      const num = document.createElement('i');
-      num.textContent = String(index + 1).padStart(2, '0');
-      const name = document.createElement('strong');
-      name.textContent = choice.name;
-      const blurb = document.createElement('em');
-      blurb.textContent = choice.blurb;
-      card.append(num, name, blurb);
-      card.onclick = () => { overlayIndex = index; chooseOverlay(); };
-      list.append(card);
-    });
+    for (const [i, button] of [...list.children].entries()) {
+      button.classList.toggle('on', i === overlayIndex);
+      button.tabIndex = i === overlayIndex ? 0 : -1;
+    }
+    list.children[overlayIndex].focus({preventScroll: true});
+    list.children[overlayIndex].scrollIntoView({block: 'nearest'});
   }
   function showOverlay() {
-    const items = choices();
-    const at = items.findIndex((choice) => choice.name === (active || 'Games'));
+    const at = choices.findIndex(([name]) => name === (active || 'Games'));
     overlayIndex = at < 0 ? 0 : at;
     overlayOn = true;
     window.__axiomOverlayOpen = true;
-    paintOverlay();
+    previousFocus = document.activeElement;
+    root.style.setProperty('--highlight', getComputedStyle(desktop).getPropertyValue('--accent'));
     placeOverlay();
+    paintOverlay();
     setTimeout(() => { if (overlayOn) placeOverlay(); }, 60);
     setTimeout(() => { if (overlayOn) placeOverlay(); }, 280);
   }
@@ -1151,24 +1227,27 @@
     overlayOn = false;
     window.__axiomOverlayOpen = false;
     hideHost();
+    previousFocus?.focus();
   }
   function chooseOverlay() {
-    const choice = choices()[overlayIndex];
-    if (!choice) return;
+    const [name, run] = choices[overlayIndex];
     hideOverlay();
-    if (choice.name === active) return;
+    if (name === active) return;
     leaveFullscreen();
-    choice.run();
+    run();
   }
   scrim.onclick = hideOverlay;
-  window.__axiomOverlayKey = (key) => {
+  window.__axiomOverlayKey = (key, shift) => {
     if (!ws.classList.contains('eg-on') && !overlayOn) return;
     if (key === 'K' || key === 'k') { overlayOn ? hideOverlay() : showOverlay(); return; }
     if (!overlayOn) return;
     if (key === 'Escape') { hideOverlay(); return; }
-    if (key === 'ArrowLeft' || key === 'ArrowUp') { overlayIndex = (overlayIndex + choices().length - 1) % choices().length; paintOverlay(); return; }
-    if (key === 'ArrowRight' || key === 'ArrowDown') { overlayIndex = (overlayIndex + 1) % choices().length; paintOverlay(); }
-    if (key === 'Enter') chooseOverlay();
+    if (key === 'Enter' || key === ' ') { chooseOverlay(); return; }
+    if (['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'Tab'].includes(key)) {
+      const dir = key === 'ArrowLeft' || key === 'ArrowUp' || (key === 'Tab' && shift) ? -1 : 1;
+      overlayIndex = (overlayIndex + choices.length + dir) % choices.length;
+      paintOverlay();
+    }
   };
   hideHost();
 })();
